@@ -183,7 +183,7 @@ const PANATTA = [
   _cavi:['Stazione cavi regolabile','1MTH114 Adjustable cable station;1FE111 Cable crossover;1FE125 Adjustable cable crossover;1SC111 Adjustable cable crossover'],
   _sbarra:['Sbarra per trazioni e parallele','']}],
  ['Petto',{
-  'chest-press':'1FE036 Vertical chest press;1FE033 Vertical chest press circular;1SC034 Vertical chest press convergent;1SC034A Vertical chest press convergent plus;1MTH033 Vertical chest press circular;1FW036 Super vertical chest press;1HP536 Super vertical chest press;1HP536B Vertical chest press',
+  'chest-press':'1FE036 Vertical chest press;1FE033 Vertical chest press circular;1SC034 Vertical chest press convergent;1SC034A Vertical chest press convergent plus;1MTH033 Vertical chest press circular;1FW036 Super vertical chest press;1FW045 Super vertical multi press;1HP536 Super vertical chest press;1HP536B Vertical chest press',
   'chest-incl':'1FE037 Inclined chest press;1FW035 Super inclined chest press;1FO035 Inclined chest press',
   'chest-decl':'1FW041 Super declined chest press',
   'chest-orizz':'1FW037 Super horizontal bench press;1FW042 Super horizontal multi press',

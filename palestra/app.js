@@ -13,7 +13,7 @@ const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const copia=o=>JSON.parse(JSON.stringify(o));
 
 /* ---------- Dati ---------- */
-const COL=['profilo','schede','sessioni','corpo','esercizi','incorso'], CHIAVE='ghisa1';
+const COL=['profilo','schede','sessioni','corpo','esercizi','incorso','palestra'], CHIAVE='ghisa1';
 let S={d:{},out:{},nv:0};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(CHIAVE)||'{}'))}catch{}
 for(const c of COL)S.d[c]??={};
@@ -68,7 +68,14 @@ const es=id=>MAPPA.get(id)||tutti().find(e=>e.id===id)||{id,nome:'Esercizio elim
 const incr=id=>prof()?.inc?.[id]||es(id).inc;
 const sess=()=>Object.entries(S.d.sessioni).map(([id,s])=>({...s,id})).sort((a,b)=>b.data<a.data?-1:b.data>a.data?1:(b.inizio||0)-(a.inizio||0));
 const lavoro=it=>it.sets.filter(s=>!s.w);
-function storia(id,senza){const r=[];for(const s of sess()){if(s.id===senza)continue;const sets=s.items.filter(i=>i.ex===id).flatMap(lavoro);if(sets.length)r.push({data:s.data,id:s.id,sets})}return r}
+function storia(id,senza,m){const r=[];for(const s of sess()){if(s.id===senza)continue;const sets=s.items.filter(i=>i.ex===id&&(!m||!i.m||i.m===m)).flatMap(lavoro);if(sets.length)r.push({data:s.data,id:s.id,sets})}return r}
+// Attrezzi della palestra: S.d.palestra[id] = {mod:[codici presenti], no:1 se manca, nota}
+const PV=PANATTA.flatMap(a=>a.voci),VOCE=new Map(PV.map(v=>[v.id,v])),PM=new Map(PV.flatMap(v=>v.modelli.map(m=>[m.c,m])));
+const att=id=>S.d.palestra[id]||{};
+const serve=id=>{const e=es(id);return VOCE.has(id)?id:e.tipo==='B'?'_bil':e.tipo==='M'?'_man':e.tipo==='C'?'_cavi':['trazioni','dip','leg-raise'].includes(id)?'_sbarra':null};
+const manca=id=>!!att(serve(id)).no, ceSe=id=>{const a=att(serve(id));return!!(a.si||a.mod?.length)};
+const nomeM=c=>PM.has(c)?`${PM.get(c).n} ${c}`:c;
+function macc(id){const l=att(id).mod||[];if(!l.length)return null;for(const s of sess())for(const i of s.items)if(i.ex===id&&l.includes(i.m))return i.m;return l[0]}
 const e1=(k,r)=>r<=1?k:k*(1+r/30);
 function unita(e){return e.tipo==='K'?['km','min']:e.sec_?['kg','sec']:['kg','rip.']}
 function misura(e){ // cosa confrontare nel tempo
@@ -79,11 +86,11 @@ function misura(e){ // cosa confrontare nel tempo
 const meglio=(sets,f)=>sets.reduce((a,s)=>f(s)>f(a)?s:a,sets[0]);
 const fmtS=(e,s)=>e.tipo==='K'?`${n(s.r)} min${s.k?`, ${n(s.k)} km`:''}`:e.sec_?`${n(s.r)} sec${s.k?` con ${n(s.k)} kg`:''}`:e.tipo==='L'?`${s.k?`+${n(s.k)} kg × `:''}${n(s.r)}${s.k?'':' rip.'}`:`${n(s.k)} kg × ${n(s.r)}`;
 function tonn(s){let t=0;for(const it of s.items){const e=es(it.ex);if('KL'.includes(e.tipo)||e.sec_)continue;const m=e.tipo==='M'&&!e.x1?2:1;for(const x of lavoro(it))t+=x.k*x.r*m}return t}
-function volume(da,a){const v=Object.fromEntries(MUSCOLI.map(m=>[m,0]));for(const s of sess())if(s.data>=da&&s.data<=a)for(const it of s.items){const e=es(it.ex);if(e.tipo==='K')continue;const q=lavoro(it).length;e.prim.forEach(m=>v[m]+=q);e.sec.forEach(m=>v[m]+=q/2)}return v}
+function volume(da,a){const v=Object.fromEntries([...MUSCOLI,...MUSCOLI_EXTRA].map(m=>[m,0]));for(const s of sess())if(s.data>=da&&s.data<=a)for(const it of s.items){const e=es(it.ex);if(e.tipo==='K')continue;const q=lavoro(it).length;e.prim.forEach(m=>v[m]+=q);e.sec.forEach(m=>v[m]+=q/2)}return v}
 
 // Doppia progressione: prima le ripetizioni, poi il peso.
 function consiglia(it,senza){
-  const e=es(it.ex),h=storia(it.ex,senza),inc=incr(it.ex),L=e.tipo==='L';
+  const e=es(it.ex),h=storia(it.ex,senza,it.m||macc(it.ex)),inc=incr(it.ex),L=e.tipo==='L';
   if(!h.length)return{k:e.tipo==='B'?(prof()?.barra||20):0,r:it.lo,t:e.tipo==='K'?'Scegli un ritmo comodo e segna minuti e distanza.':L||e.sec_?`Prima volta: punta a ${it.lo}–${it.hi} ${e.sec_?'secondi':'ripetizioni'}.`:`Prima volta: sali di peso a tentativi, finché ${it.lo}–${it.hi} ripetizioni ti lasciano circa ${it.rir} di riserva.`};
   const u=h[0],k=Math.max(...u.sets.map(s=>s.k)),q=u.sets.filter(s=>s.k===k),gg=Math.round((daGiorno(giorno())-daGiorno(u.data))/864e5);
   if(e.tipo==='K')return{k:q[0].k,r:q[0].r,t:'Ripeti l’ultima volta, oppure aggiungi qualche minuto.'};
@@ -98,7 +105,7 @@ function consiglia(it,senza){
   const min=Math.min(...q.map(s=>s.r));
   return{k,r:Math.max(it.lo,Math.min(it.hi,min+1)),t:min<it.lo?`Stesso peso: porta tutte le serie ad almeno ${it.lo}.`:`Stesso peso: cerca una ripetizione in più, fino a ${it.hi} in tutte le serie.`};
 }
-const giaFatta=(id,senza)=>storia(id,senza)[0];
+const giaFatta=(id,senza,m)=>storia(id,senza,m||macc(id))[0];
 function creaScheda(p){
   const m=MODELLI[p.giorni],giorni=m.giorni.map(([nome,l])=>{const usati=new Set(l.split(' ').map(x=>x.split(':')[0]));
     const items=l.split(' ').map(x=>{let[id,ruolo]=x.split(':');
@@ -134,11 +141,11 @@ function disegna(){
   const f=document.activeElement?.id;
   if(V.tab==='allenamento'&&!live())V.tab='oggi';
   $('#nav').hidden=!prof();nav();
-  app.innerHTML=!prof()?vInizio():({oggi:vOggi,schede:vSchede,storico:vStorico,progressi:vProgressi,guida:vGuida,impostazioni:vImpo,allenamento:vLive}[V.tab]||vOggi)();
+  app.innerHTML=!prof()?vInizio():({oggi:vOggi,schede:vSchede,storico:vStorico,progressi:vProgressi,guida:vGuida,impostazioni:vImpo,allenamento:vLive,palestra:vPalestra}[V.tab]||vOggi)();
   if(f&&document.getElementById(f))document.getElementById(f).focus({preventScroll:true});
   dopo()}
 function vai(t){V.tab=t;if(location.hash!=='#'+t)location.hash=t;disegna();scrollTo(0,0)}
-const TABS=['oggi','schede','storico','progressi','guida','impostazioni','allenamento'];
+const TABS=['oggi','schede','storico','progressi','guida','impostazioni','allenamento','palestra'];
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h)&&h!==V.tab){V.tab=h;if(dlg.open)dlg.close();disegna();scrollTo(0,0)}});
 const scelta=(k,ops)=>`<div class="scelte">${ops.map(([v,t])=>`<button type="button" id="ob-${k}-${v}" data-a="ob" data-k="${k}" data-v="${v}" aria-pressed="${V.ob[k]===v}">${t}</button>`).join('')}</div>`;
 
@@ -151,7 +158,7 @@ function vInizio(){return`<div class="pedana"><div class="wrap pila">${bil([20,1
 <label style="max-width:240px">Peso corporeo in kg, se vuoi<input id="ob-peso" data-i="obpeso" inputmode="decimal" value="${esc(V.ob.peso)}"></label>
 <button class="pri gran" id="crea" data-a="crea">Crea la mia scheda</button></div>`}
 
-function barreVol(v){const t=prof().target||10,mx=Math.max(t*1.6,...Object.values(v));return`<div class="vol">${MUSCOLI.map(m=>`<span>${m}</span><i style="--t:${t/mx*100}%"><span style="width:${v[m]/mx*100}%"></span></i><em>${n(v[m],1)}</em>`).join('')}</div>`}
+function barreVol(v){const t=prof().target||10,mx=Math.max(t*1.6,...Object.values(v));return`<div class="vol">${[...MUSCOLI,...MUSCOLI_EXTRA.filter(m=>v[m])].map(m=>`<span>${m}</span><i style="--t:${t/mx*100}%"><span style="width:${v[m]/mx*100}%"></span></i><em>${n(v[m],1)}</em>`).join('')}</div>`}
 
 function vOggi(){
   const L=live(),p=prossimo(),ss=sess();let hero;
@@ -161,7 +168,7 @@ function vOggi(){
     hero=`<div class="row tra"><div><p>${g===p.g?'Prossimo allenamento':'Hai scelto'}</p><h1>${esc(G.nome)}</h1></div><p>${G.items.length} esercizi, circa ${durata(G)} min</p></div>
     ${bil(caricoDi(G.items),'Bilanciere carico per il primo esercizio con bilanciere')}
     <button class="pri gran" id="inizia" data-a="inizia" data-v="${g}">Inizia</button>
-    <ul class="lista">${G.items.map(i=>{const c=consiglia(i),e=es(i.ex);return`<li class="row tra"><span>${esc(e.nome)}</span><span>${i.serie} × ${i.lo}–${i.hi}${e.tipo!=='K'&&c.k&&giaFatta(i.ex)?`, <b>${n(c.k)} kg</b>`:''}</span></li>`}).join('')}</ul>
+    <ul class="lista">${G.items.map(i=>{const c=consiglia(i),e=es(i.ex);return`<li class="row tra"><span>${esc(e.nome)}${manca(i.ex)?' (manca)':''}</span><span>${i.serie} × ${i.lo}–${i.hi}${e.tipo!=='K'&&c.k&&giaFatta(i.ex)?`, <b>${n(c.k)} kg</b>`:''}</span></li>`}).join('')}</ul>
     <div class="scelte">${p.sc.giorni.map((x,i)=>`<button id="g${i}" data-a="scegliG" data-v="${i}" aria-pressed="${i===g}">${esc(x.nome)}</button>`).join('')}<button id="libera" data-a="libera">Seduta libera</button></div>`}
   else hero=`<h1>Nessuna scheda attiva</h1><p>Scegline una, oppure comincia una seduta libera.</p>${bil([20],'Bilanciere')}<div class="row"><button class="pri" data-a="vai" data-v="schede">Vai alle schede</button><button data-a="libera">Seduta libera</button></div>`;
   const lu=lunedi(),gg=[...Array(7)].map((_,i)=>{const d=new Date(lu);d.setDate(d.getDate()+i);return giorno(d)}),fatti=new Set(ss.map(s=>s.data)),q=ss.filter(s=>s.data>=gg[0]&&s.data<=gg[6]).length;
@@ -169,7 +176,7 @@ function vOggi(){
   <section><h2>Questa settimana</h2><p style="margin-bottom:10px">${q} ${q===1?'allenamento':'allenamenti'} su ${prof().giorni} previsti</p><div class="sett">${['L','M','M','G','V','S','D'].map(x=>`<b>${x}</b>`).join('')}${gg.map(d=>`<span class="${fatti.has(d)?'fatto ':''}${d===giorno()?'oggi':''}">${+d.slice(8)}</span>`).join('')}</div>
   ${ss[0]?`<h3 style="margin:24px 0 6px">Ultima seduta</h3><button class="riga" style="width:100%;justify-content:space-between;text-align:left" data-a="sess" data-v="${esc(ss[0].id)}"><span>${esc(ss[0].nome)}<small>${data(ss[0].data)}</small></span><span>${ss[0].items.flatMap(lavoro).length} serie</span></button>`:''}</section>
   <section><h2>Serie per muscolo</h2>${barreVol(volume(gg[0],gg[6]))}<p style="margin-top:10px"><small>La linea verticale è il tuo riferimento: ${n(prof().target||10)} serie a settimana.</small></p></section></div>
-  <div class="row tra" style="margin-top:32px"><small id="stato">${testoStato()}</small><button id="impo" data-a="vai" data-v="impostazioni">Impostazioni</button></div></div>`}
+  <div class="nota row tra" style="margin-top:32px"><span class="grow"><b>Attrezzi Panatta</b><br>${visti()} di ${PV.length} verificati nella tua palestra${mancanti().length?`. In scheda ne mancano ${mancanti().length}`:''}</span><button id="vaipal" data-a="vai" data-v="palestra">${visti()?'Continua':'Verifica'}</button></div><div class="row tra" style="margin-top:20px"><small id="stato">${testoStato()}</small><button id="impo" data-a="vai" data-v="impostazioni">Impostazioni</button></div></div>`}
 function caricoDi(items){const i=items.find(i=>es(i.ex).tipo==='B');if(!i)return[20,10];return carico(consiglia(i).k).l}
 
 function vLive(){const L=live();return`<div class="wrap"><div class="row tra" style="margin-bottom:14px"><div><h2>${esc(L.nome)}</h2><small id="durata"></small></div><button class="pri" id="fine" data-a="fine">Termina</button></div>
@@ -177,9 +184,13 @@ function vLive(){const L=live();return`<div class="wrap"><div class="row tra" st
    if(i!==L.cur)return`<div class="eser"><button class="riga" id="apri${i}" style="display:flex;width:100%;background:none;justify-content:space-between;text-align:left;padding:6px 0" data-a="apri" data-v="${i}"><span>${esc(e.nome)}<small>${it.lo}–${it.hi} ${unita(e)[1]}</small></span><span style="color:var(${f>=tot&&tot?'--ok':'--mut'})">${f>=tot&&tot?'Fatto':`${f} di ${tot}`}</span></button></div>`;
    return`<div class="eser" style="padding:14px 0">${corrente(it,i,e,L)}</div>`}).join('')}
   <div class="row" style="margin-top:18px"><button id="agg" data-a="aggLive">Aggiungi esercizio</button><button class="testo via" id="annulla" data-a="annulla">Annulla la seduta</button></div></div>`}
-function corrente(it,i,e,L){const c=consiglia(it,L.id),u=giaFatta(it.ex,L.id),j=it.mod??it.sets.findIndex(s=>!s.f),s=it.sets[j],[uk,ur]=unita(e);let w=0;
+function corrente(it,i,e,L){const c=consiglia(it,L.id),u=giaFatta(it.ex,L.id,it.m),j=it.mod??it.sets.findIndex(s=>!s.f),s=it.sets[j],[uk,ur]=unita(e);let w=0;
   return`<div class="row tra"><h2>${esc(e.nome)}</h2><button class="testo" id="come" data-a="come" data-v="${esc(it.ex)}">Come si fa</button></div>
   <p class="mut">${it.serie} × ${it.lo}–${it.hi} ${ur}${e.lato?' per lato':''}${e.tipo==='K'?'':`, ${it.rir} di riserva, recupero ${mmss(it.rec)}`}</p>
+  ${manca(it.ex)?'<p class="nota" style="margin-top:8px"><b>Attrezzo segnato come assente.</b> Scegli «Cambia esercizio».</p>':''}
+  ${(att(it.ex).mod||[]).length>1?`<label style="margin-top:8px">Macchina<select id="macc" data-i="macc">${att(it.ex).mod.map(c=>`<option value="${esc(c)}" ${it.m===c?'selected':''}>${esc(nomeM(c))}</option>`).join('')}</select></label>`:it.m?`<p style="margin-top:4px">${esc(nomeM(it.m))}</p>`:''}
+  ${it.m&&aDischi(it.m)?'<p><small>Macchina a dischi: segna il totale dei dischi caricati, senza il peso delle leve.</small></p>':''}
+  ${att(it.ex).nota?`<p><small>Regolazioni: ${esc(att(it.ex).nota)}</small></p>`:''}
   <p class="consiglio" style="margin-top:8px">${c.su?'<b>Si sale.</b> ':''}${esc(c.t)}</p>
   ${u?`<p style="margin-top:4px"><small>${data(u.data)}: ${u.sets.map(x=>esc(fmtS(e,x))).join(' · ')}</small></p>`:''}
   <div style="margin-top:10px">${it.sets.map((x,k)=>{if(!x.w)w++;return x.f&&k!==j?`<div class="serie"><b>${x.w?'R':w}</b><span>${esc(fmtS(e,x))}${x.i!=null?` <small>riserva ${x.i===4?'4+':x.i}</small>`:''}${x.pr?' <b style="color:var(--red)">Record</b>':''}</span><button class="testo" id="mod${k}" data-a="modSerie" data-v="${k}">Correggi</button></div>`:''}).join('')}</div>
@@ -196,7 +207,7 @@ function vSchede(){const id=prof().attiva;return`<div class="wrap"><div class="r
   ${Object.entries(S.d.schede).sort((a,b)=>(b[0]===id)-(a[0]===id)||b[1].creata-a[1].creata).map(([k,s])=>`<details ${k===id||V.aperta===k?'open':''} data-k="${esc(k)}"><summary><span class="grow"><h2>${esc(s.nome)}</h2></span>${k===id?'<b style="color:var(--red)">Attiva</b>':''}</summary>
    <div class="pila" style="padding:6px 0 30px">${s.perche?`<p class="mut">${esc(s.perche)}</p>`:''}
    <div class="row">${k===id?'':`<button class="pri" data-a="attiva" data-v="${esc(k)}">Usa questa</button>`}<button data-a="rinomina" data-v="${esc(k)}">Rinomina</button><button data-a="duplica" data-v="${esc(k)}">Duplica</button><button class="via" data-a="elimScheda" data-v="${esc(k)}">Elimina</button></div>
-   <div class="due">${s.giorni.map((g,i)=>`<section><div class="row tra"><h3>${esc(g.nome)}</h3><button class="testo" data-a="modGiorno" data-s="${esc(k)}" data-g="${i}">Modifica giorno</button></div><small>Circa ${durata(g)} minuti</small><ul class="lista">${g.items.map((it,j)=>`<li><button class="riga" data-a="modVoce" data-s="${esc(k)}" data-g="${i}" data-v="${j}"><span>${esc(es(it.ex).nome)}</span><span style="white-space:nowrap">${it.serie} × ${it.lo}–${it.hi}</span></button></li>`).join('')}</ul><button style="margin-top:8px" data-a="aggVoce" data-s="${esc(k)}" data-g="${i}">Aggiungi esercizio</button></section>`).join('')}</div>
+   <div class="due">${s.giorni.map((g,i)=>`<section><div class="row tra"><h3>${esc(g.nome)}</h3><button class="testo" data-a="modGiorno" data-s="${esc(k)}" data-g="${i}">Modifica giorno</button></div><small>Circa ${durata(g)} minuti</small><ul class="lista">${g.items.map((it,j)=>`<li><button class="riga" data-a="modVoce" data-s="${esc(k)}" data-g="${i}" data-v="${j}"><span>${esc(es(it.ex).nome)}${manca(it.ex)?'<small style="color:var(--red)">Attrezzo assente</small>':''}</span><span style="white-space:nowrap">${it.serie} × ${it.lo}–${it.hi}</span></button></li>`).join('')}</ul><button style="margin-top:8px" data-a="aggVoce" data-s="${esc(k)}" data-g="${i}">Aggiungi esercizio</button></section>`).join('')}</div>
    <div><button data-a="aggGiorno" data-v="${esc(k)}">Aggiungi un giorno</button></div></div></details>`).join('')||'<p>Non hai ancora schede.</p>'}</div>`}
 
 function vStorico(){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+V.mese);const y=d.getFullYear(),m=d.getMonth(),ult=new Date(y,m+1,0).getDate(),off=(new Date(y,m,1).getDay()+6)%7,ss=sess(),per={};ss.forEach(s=>(per[s.data]??=[]).push(s.id));
@@ -206,8 +217,8 @@ function vStorico(){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+V.me
 
 function vProgressi(){const ss=sess(),ids=[...new Set(ss.flatMap(s=>s.items.map(i=>i.ex)))].sort((a,b)=>es(a).nome.localeCompare(es(b).nome));if(!ids.includes(V.ex))V.ex=ss[0]?.items[0]?.ex||null;
   const lu=lunedi();lu.setDate(lu.getDate()+7*V.sett);const dm=new Date(lu);dm.setDate(dm.getDate()+6);const corpo=Object.keys(S.d.corpo).sort();let A='';
-  if(V.ex){const e=es(V.ex),h=storia(V.ex),mi=misura(e),tt=h.flatMap(x=>x.sets),b=tt.length?meglio(tt,mi.f):null,mk=Math.max(0,...tt.map(s=>s.k));
-   A=`<label style="max-width:480px;margin-bottom:18px">Esercizio<select id="selEx" data-i="selEx">${ids.map(i=>`<option value="${esc(i)}" ${i===V.ex?'selected':''}>${esc(es(i).nome)}</option>`).join('')}</select></label>
+  if(V.ex){const ms_=[...new Set(ss.flatMap(s=>s.items.filter(i=>i.ex===V.ex&&i.m).map(i=>i.m)))];if(!ms_.includes(V.m))V.m='';const e=es(V.ex),h=storia(V.ex,null,V.m),mi=misura(e),tt=h.flatMap(x=>x.sets),b=tt.length?meglio(tt,mi.f):null,mk=Math.max(0,...tt.map(s=>s.k));
+   A=`<label style="max-width:480px;margin-bottom:18px">Esercizio<select id="selEx" data-i="selEx">${ids.map(i=>`<option value="${esc(i)}" ${i===V.ex?'selected':''}>${esc(es(i).nome)}</option>`).join('')}</select></label>${ms_.length>1?`<label style="max-width:480px;margin-bottom:18px">Macchina<select id="selM" data-i="selM"><option value="">Tutte insieme</option>${ms_.map(c=>`<option value="${esc(c)}" ${V.m===c?'selected':''}>${esc(nomeM(c))}</option>`).join('')}</select></label>`:''}
    ${b?`<div class="cifre"><div><span class="num">${n(mi.f(b),1)} ${mi.u}</span><small>${mi.nome}</small></div>${mk&&e.tipo!=='K'?`<div><span class="num">${n(mk)} kg</span><small>Peso massimo usato</small></div>`:''}<div><span class="num">${esc(fmtS(e,b))}</span><small>Serie migliore</small></div></div>`:'<p>Solo serie di riscaldamento, finora.</p>'}
    ${h.length>1?'<div class="graf" id="gEx" style="margin-top:18px"></div>':'<p class="nota" style="margin-top:14px">Il grafico compare dalla seconda seduta con questo esercizio.</p>'}
    ${mi.u==='kg'?'<p><small>Il massimale è stimato con la formula di Epley sulle serie fino a 15 ripetizioni. Oltre le 10 è meno preciso.</small></p>':''}
@@ -219,8 +230,8 @@ function vProgressi(){const ss=sess(),ids=[...new Set(ss.flatMap(s=>s.items.map(
   ${corpo.length?`<ul class="lista">${corpo.slice(-5).reverse().map(d=>`<li class="row tra"><span>${data(d)}</span><span>${n(S.d.corpo[d].kg,1)} kg <button class="testo via" data-a="elimPeso" data-v="${d}">Elimina</button></span></li>`).join('')}</ul>`:'<p class="mut" style="margin-top:10px">Pesati sempre nelle stesse condizioni, per esempio la mattina.</p>'}</section></div></div>`}
 
 function elenco(a,q,m,extra=''){const f=tutti().filter(e=>(!q||e.nome.toLowerCase().includes(q.toLowerCase()))&&(!m||e.prim.includes(m)||(m==='Cardio'&&e.tipo==='K')));
-  return f.length?`<ul class="lista">${f.map(e=>`<li><button class="riga" data-a="${a}" data-v="${esc(e.id)}" ${extra}><span>${esc(e.nome)}<small>${esc(e.prim.join(', ')||'Cardio')}</small></span><small>${TIPI[e.tipo]}</small></button></li>`).join('')}</ul>`:'<p class="nota">Nessun esercizio trovato. Puoi crearne uno tuo.</p>'}
-const filtri=p=>`<div class="campi"><label>Cerca<input id="${p}cerca" data-i="cerca" value="${esc(V.cerca)}"></label><label>Muscolo<select id="${p}musc" data-i="musc"><option value="">Tutti</option>${[...MUSCOLI,'Cardio'].map(m=>`<option ${V.musc===m?'selected':''}>${m}</option>`).join('')}</select></label></div>`;
+  return f.length?`<ul class="lista">${f.map(e=>`<li><button class="riga" data-a="${a}" data-v="${esc(e.id)}" ${extra}><span>${esc(e.nome)}<small>${esc(e.prim.join(', ')||(e.tipo==='K'?'Cardio':''))}</small></span><small>${manca(e.id)?'Non c’è':TIPI[e.tipo]}</small></button></li>`).join('')}</ul>`:'<p class="nota">Nessun esercizio trovato. Puoi crearne uno tuo.</p>'}
+const filtri=p=>`<div class="campi"><label>Cerca<input id="${p}cerca" data-i="cerca" value="${esc(V.cerca)}"></label><label>Muscolo<select id="${p}musc" data-i="musc"><option value="">Tutti</option>${[...MUSCOLI,...MUSCOLI_EXTRA,'Cardio'].map(m=>`<option ${V.musc===m?'selected':''}>${m}</option>`).join('')}</select></label></div>`;
 function vGuida(){const kg=num(V.ck),r=num(V.cr),x=kg&&r?e1(kg,r):0,pc=S.d.corpo[Object.keys(S.d.corpo).sort().pop()]?.kg;return`<div class="wrap"><h1 style="margin-bottom:18px">Guida</h1><div class="due">
   <section><div class="row tra"><h2>Esercizi</h2><button id="mio" data-a="nuovoEs">Crea un esercizio</button></div><div style="margin-top:12px">${filtri('g')}</div><div id="elenco">${elenco('come',V.cerca,V.musc)}</div></section>
   <section><h2>Calcola il massimale</h2><div class="campi"><label>Kg<input id="ck" data-i="ck" inputmode="decimal" value="${esc(V.ck||'')}"></label><label>Ripetizioni<input id="cr" data-i="cr" inputmode="numeric" value="${esc(V.cr||'')}"></label></div><div id="calc" style="margin-top:12px">${tabMax(x)}</div>
@@ -235,7 +246,18 @@ function vImpo(){const p=prof();return`<div class="wrap pila" style="gap:22px;ma
   <p class="mut">Obiettivo e giorni valgono per la prossima scheda che crei: quelle esistenti non cambiano.</p>
   <fieldset><legend>Dischi disponibili</legend><div class="scelte">${Object.keys(DISCHI).map(Number).sort((a,b)=>b-a).map(d=>`<button id="d${String(d).replace('.','_')}" data-a="disco" data-v="${d}" aria-pressed="${p.dischi.includes(d)}">${n(d)}</button>`).join('')}</div></fieldset>
   <label class="riga"><input type="checkbox" id="p-su" data-i="suono" ${p.suono?'checked':''}>Suono e vibrazione a fine recupero</label>
-  <section><h2>I tuoi dati</h2><p id="stato">${testoStato()}</p><div class="row" style="margin-top:12px"><button data-a="esporta" data-v="json">Copia di sicurezza</button><button data-a="esporta" data-v="csv">Tabella CSV</button></div><label style="margin-top:14px">Ripristina una copia di sicurezza<input type="file" id="ripristina" data-i="importa" accept=".json,application/json"></label></section></div>`}
+  <section><h2>Attrezzi</h2><p>${visti()} di ${PV.length} verificati nella tua palestra Panatta.</p><button style="margin-top:10px" data-a="vai" data-v="palestra">La mia palestra</button></section><section><h2>I tuoi dati</h2><p id="stato">${testoStato()}</p><div class="row" style="margin-top:12px"><button data-a="esporta" data-v="json">Copia di sicurezza</button><button data-a="esporta" data-v="csv">Tabella CSV</button></div><label style="margin-top:14px">Ripristina una copia di sicurezza<input type="file" id="ripristina" data-i="importa" accept=".json,application/json"></label></section></div>`}
+
+const visti=()=>PV.filter(v=>{const a=att(v.id);return a.no||a.si||a.mod?.length}).length;
+const mancanti=()=>{const s=S.d.schede[prof().attiva];return s?s.giorni.flatMap((g,i)=>g.items.map((it,j)=>({i,j,it}))).filter(x=>manca(x.it.ex)):[]};
+function vPalestra(){const q=mancanti().length;return`<div class="wrap"><h1>La mia palestra</h1><p style="margin:10px 0 4px;max-width:65ch">Tocca il modello Panatta che trovi in sala, anche più di uno, oppure «Non c’è». Il codice è di solito sulla targhetta della macchina.</p><p class="mut" style="max-width:65ch">L’elenco contiene solo i modelli di cui è stato trovato il codice, non tutto il catalogo. Se il tuo non compare, scrivilo in «Altro modello».</p>
+  <div class="row tra" style="margin:16px 0"><b>${visti()} di ${PV.length} attrezzi verificati</b><button id="soloV" data-a="soloV" aria-pressed="${!!V.solo}">Solo da verificare</button></div>
+  ${q?`<div class="nota row tra" style="margin-bottom:18px"><span class="grow">${q===1?'Un esercizio della tua scheda usa un attrezzo che manca':`${q} esercizi della tua scheda usano attrezzi che mancano`}.</span><button class="pri" id="adatta" data-a="adatta">Adatta la scheda</button></div>`:''}
+  ${PANATTA.map(A=>{const l=A.voci.filter(v=>{const a=att(v.id);return!V.solo||!(a.no||a.si||a.mod?.length)});return l.length?`<section><h2>${A.area}</h2>${l.map(v=>{const a=att(v.id),mio=(a.mod||[]).filter(c=>!PM.has(c)),b=(c,t,on,k)=>`<button id="at-${esc(v.id)}-${k}" data-a="att" data-v="${esc(v.id)}" data-c="${esc(c)}" aria-pressed="${!!on}">${t}</button>`;
+    return`<div style="padding:14px 0;border-bottom:1px solid var(--line)"><div class="row tra"><h3>${esc(v.nome)}</h3>${v.id[0]==='_'?'':`<button class="testo" data-a="come" data-v="${esc(v.id)}">Come si fa</button>`}</div>
+    <div class="scelte" style="margin-top:8px">${b('si','C’è',a.si,'si')}${v.modelli.map((m,i)=>b(m.c,`<span style="text-align:left">${esc(m.n)}<br><small style="color:inherit">${m.c}, ${lineaDi(m.c)}</small></span>`,a.mod?.includes(m.c),i)).join('')}${mio.map((c,i)=>b(c,esc(c),1,'m'+i)).join('')}${b('no','Non c’è',a.no,'no')}</div>
+    ${a.no||v.id[0]==='_'?'':`<div class="campi" style="margin-top:10px"><label>Altro modello<input id="aa-${esc(v.id)}" data-i="attAltro" data-v="${esc(v.id)}"></label><label>Le tue regolazioni<input id="an-${esc(v.id)}" data-i="attNota" data-v="${esc(v.id)}" value="${esc(a.nota||'')}" placeholder="Sedile 4, schienale 2"></label></div>`}</div>`}).join('')}</section>`:''}).join('')||''}
+  ${V.solo&&visti()===PV.length?'<p class="nota">Hai verificato tutto.</p>':''}</div>`}
 
 /* ---------- Grafico ---------- */
 function linea(el,pts,u){if(!el)return;const W=el.clientWidth,H=el.clientHeight,l=44,r=16,t=26,b=26,ys=pts.map(p=>p.v);let a=Math.min(...ys),z=Math.max(...ys);const pad=Math.max((z-a)*.15,z*.02,1);a=Math.max(0,a-pad);z+=pad;
@@ -247,7 +269,7 @@ function linea(el,pts,u){if(!el)return;const W=el.clientWidth,H=el.clientHeight,
   el.onpointermove=el.onpointerdown=ev=>{const x=ev.clientX-el.getBoundingClientRect().left,p=pts.reduce((q,w)=>Math.abs(X(w)-x)<Math.abs(X(q)-x)?w:q);c.setAttribute('cx',X(p));c.setAttribute('cy',Y(p.v));c.setAttribute('visibility','visible');o.hidden=false;o.textContent=`${data(p.d,{day:'numeric',month:'short'})}: ${p.t||n(p.v,1)+' '+u}`;o.style.left=Math.max(0,Math.min(W-o.offsetWidth,X(p)-o.offsetWidth/2))+'px'};
   el.onpointerleave=()=>{o.hidden=true;c.setAttribute('visibility','hidden')}}
 function grafici(){if(V.tab!=='progressi')return;
-  if($('#gEx')){const e=es(V.ex),m=misura(e),P={};storia(V.ex).reverse().forEach(h=>{const b=meglio(h.sets,m.f),v=m.f(b);if(v&&(!P[h.data]||P[h.data].v<v))P[h.data]={d:h.data,v,t:`${n(v,1)} ${m.u} (${fmtS(e,b)})`}});const p=Object.values(P);if(p.length>1)linea($('#gEx'),p,m.u);else $('#gEx').hidden=true}
+  if($('#gEx')){const e=es(V.ex),m=misura(e),P={};storia(V.ex,null,V.m).reverse().forEach(h=>{const b=meglio(h.sets,m.f),v=m.f(b);if(v&&(!P[h.data]||P[h.data].v<v))P[h.data]={d:h.data,v,t:`${n(v,1)} ${m.u} (${fmtS(e,b)})`}});const p=Object.values(P);if(p.length>1)linea($('#gEx'),p,m.u);else $('#gEx').hidden=true}
   const c=Object.keys(S.d.corpo).sort();if($('#gPeso'))linea($('#gPeso'),c.map(d=>({d,v:S.d.corpo[d].kg})),'kg')}
 let largo=0;const osserva=new ResizeObserver(()=>{if(innerWidth!==largo){largo=innerWidth;grafici()}});osserva.observe(document.body);
 function dopo(){grafici();tic();const f=$('#fPeso');if(f)f.onsubmit=ev=>{ev.preventDefault();const k=num($('#pesoOggi').value);if(k<20||k>400)return toast('Inserisci un peso in kg, per esempio 74,5.');put('corpo',giorno(),{kg:k});$('#pesoOggi').blur();disegna();toast('Peso salvato.')};
@@ -259,18 +281,19 @@ function apri(tit,h){dlg.innerHTML=`<div class="testa"><h2>${esc(tit)}</h2><butt
 dlg.addEventListener('close',()=>{SC=null;disegna()});
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 let SC=null; // funzione che riceve l'esercizio scelto
-function scegli(tit,fn,schema){SC=fn;V.cerca='';V.musc='';const alt=schema?tutti().filter(e=>e.schema===schema.schema&&e.id!==schema.id):[];
+function scegli(tit,fn,schema){SC=fn;V.cerca='';V.musc='';const alt=schema?tutti().filter(e=>e.schema===schema.schema&&e.id!==schema.id&&!manca(e.id)).sort((a,b)=>ceSe(b.id)-ceSe(a.id)):[];
   apri(tit,`${alt.length?`<h3>Stesso movimento</h3><ul class="lista" style="margin-bottom:22px">${alt.map(e=>`<li><button class="riga" data-a="scelto" data-v="${esc(e.id)}"><span>${esc(e.nome)}</span><small>${TIPI[e.tipo]}</small></button></li>`).join('')}</ul><h3 style="margin-bottom:8px">Tutti gli esercizi</h3>`:''}${filtri('d')}<div id="delenco">${elenco('scelto','','')}</div>`)}
 function come(id){const e=es(id),h=storia(id);apri(e.nome,`<p class="mut">${TIPI[e.tipo]}${e.prim.length?`. Lavorano ${esc(e.prim.join(', ').toLowerCase())}${e.sec.length?`; aiutano ${esc(e.sec.join(', ').toLowerCase())}`:''}`:''}.</p>
   ${e.come.length?`<ol style="margin:14px 0;display:grid;gap:7px">${e.come.map(c=>`<li>${esc(c)}</li>`).join('')}</ol><p class="nota"><b>Errore tipico.</b> ${esc(e.errore)}.</p>`:''}
   <p style="margin:14px 0"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.nome+' esecuzione corretta')}" target="_blank" rel="noopener">Cerca un video dell’esecuzione</a></p>
+  ${VOCE.get(id)?.modelli.length||att(id).mod?`<p style="margin-bottom:14px"><b>${att(id).mod?'Nella tua palestra':'Modelli Panatta da verificare'}:</b> ${(att(id).mod||VOCE.get(id).modelli.map(m=>m.c)).map(c=>esc(nomeM(c))).join(', ')}${att(id).nota?`<br>Regolazioni: ${esc(att(id).nota)}`:''}</p>`:''}
   ${h.length?`<h3>Ultime volte</h3><ul class="lista">${h.slice(0,4).map(x=>`<li><small>${data(x.data)}</small><br>${x.sets.map(s=>esc(fmtS(e,s))).join(' · ')}</li>`).join('')}</ul>`:''}
   ${e.tipo!=='K'?`<label style="margin-top:14px;max-width:260px">Aumento di peso a ogni passo, kg<input id="incEs" data-i="inc" data-v="${esc(id)}" inputmode="decimal" value="${n(incr(id))}"></label>`:''}
   ${e.mio?`<button class="via" style="margin-top:14px" data-a="elimEs" data-v="${esc(id)}">Elimina esercizio</button>`:''}`)}
 function dettaglio(id,mod){const s=S.d.sessioni[id];if(!s)return;
   apri(s.nome,`<p>${data(s.data,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p><div class="cifre" style="margin:12px 0">${s.min?`<div><span class="num">${s.min}</span><small>minuti</small></div>`:''}<div><span class="num">${s.items.flatMap(lavoro).length}</span><small>serie</small></div><div><span class="num">${n(tonn(s),0)}</span><small>kg sollevati in totale</small></div>${s.voto?`<div><span class="num">${s.voto} su 5</span><small>come ti sei sentito</small></div>`:''}</div>
   ${mod?`<div class="campi" style="margin-bottom:14px"><label>Nome<input id="s-nome" data-i="sNome" data-s="${esc(id)}" value="${esc(s.nome)}"></label><label>Data<input type="date" id="s-data" data-i="sData" data-s="${esc(id)}" max="${giorno()}" value="${s.data}"></label></div>`:''}
-  ${s.items.map((it,i)=>{const e=es(it.ex);return`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(e.nome)}</b>${mod?`<div class="serie3"><small></small><small>${unita(e)[0]}</small><small>${unita(e)[1]}</small><small>riserva</small><span></span></div>`+it.sets.map((x,j)=>`<div class="serie3"><b>${x.w?'R':it.sets.slice(0,j+1).filter(y=>!y.w).length}</b>${['k','r','i'].map(f=>`<input inputmode="decimal" id="e${i}-${j}-${f}" aria-label="${f==='k'?unita(e)[0]:f==='r'?unita(e)[1]:'riserva'}, serie ${j+1}" data-i="sSet" data-s="${esc(id)}" data-x="${i}" data-j="${j}" data-f="${f}" value="${x[f]==null?'':n(x[f])}">`).join('')}<button data-a="sTogli" data-s="${esc(id)}" data-x="${i}" data-j="${j}" aria-label="Togli serie ${j+1}">×</button></div>`).join(''):`<br>${it.sets.map(x=>`${x.w?'<span class="mut">risc. ':''}${esc(fmtS(e,x))}${x.w?'</span>':''}${x.pr?' <b style="color:var(--red)">record</b>':''}`).join(' · ')}`}${it.nota?`<br><small>${esc(it.nota)}</small>`:''}</div>`}).join('')}
+  ${s.items.map((it,i)=>{const e=es(it.ex);return`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><b>${esc(e.nome)}</b>${it.m?` <small>${esc(nomeM(it.m))}</small>`:''}${mod?`<div class="serie3"><small></small><small>${unita(e)[0]}</small><small>${unita(e)[1]}</small><small>riserva</small><span></span></div>`+it.sets.map((x,j)=>`<div class="serie3"><b>${x.w?'R':it.sets.slice(0,j+1).filter(y=>!y.w).length}</b>${['k','r','i'].map(f=>`<input inputmode="decimal" id="e${i}-${j}-${f}" aria-label="${f==='k'?unita(e)[0]:f==='r'?unita(e)[1]:'riserva'}, serie ${j+1}" data-i="sSet" data-s="${esc(id)}" data-x="${i}" data-j="${j}" data-f="${f}" value="${x[f]==null?'':n(x[f])}">`).join('')}<button data-a="sTogli" data-s="${esc(id)}" data-x="${i}" data-j="${j}" aria-label="Togli serie ${j+1}">×</button></div>`).join(''):`<br>${it.sets.map(x=>`${x.w?'<span class="mut">risc. ':''}${esc(fmtS(e,x))}${x.w?'</span>':''}${x.pr?' <b style="color:var(--red)">record</b>':''}`).join(' · ')}`}${it.nota?`<br><small>${esc(it.nota)}</small>`:''}</div>`}).join('')}
   ${s.nota?`<p class="nota" style="margin-top:12px">${esc(s.nota)}</p>`:''}
   <div class="row" style="margin-top:16px">${mod?`<button class="pri" data-a="sess" data-v="${esc(id)}">Fatto</button>`:`<button data-a="sessMod" data-v="${esc(id)}">Modifica</button><button data-a="ripeti" data-v="${esc(id)}">Ripeti</button>`}<button class="via" data-a="elimSess" data-v="${esc(id)}">Elimina</button></div>`)}
 function voce(k,g,j){const it=S.d.schede[k].giorni[g].items[j],e=es(it.ex),d=`data-i="voce" data-s="${esc(k)}" data-g="${g}" data-v="${j}"`,b=`data-s="${esc(k)}" data-g="${g}" data-v="${j}"`,L=S.d.schede[k].giorni[g].items.length;
@@ -278,7 +301,7 @@ function voce(k,g,j){const it=S.d.schede[k].giorni[g].items[j],e=es(it.ex),d=`da
   <div class="row" style="margin-top:16px"><button data-a="su" ${b} ${j?'':'disabled'}>Sposta su</button><button data-a="giu" ${b} ${j<L-1?'':'disabled'}>Sposta giù</button><button data-a="sostVoce" ${b}>Cambia esercizio</button><button data-a="come" data-v="${esc(it.ex)}">Come si fa</button><button class="via" data-a="elimVoce" ${b}>Togli</button></div>`)}
 
 /* ---------- Allenamento ---------- */
-function voceLive(it){const c=consiglia(it);return{...copia(it),sets:[...Array(Math.max(1,it.serie))].map(()=>({k:c.k,r:c.r,i:null}))}}
+function voceLive(it){const m=macc(it.ex);it={...copia(it),m};const c=consiglia(it);return{...it,sets:[...Array(Math.max(1,it.serie))].map(()=>({k:c.k,r:c.r,i:null}))}}
 const voceStd=id=>{const e=es(id),o=prof().obiettivo,d=DOSI[o]['squat,spintaO,spintaV,tiroO,tiroV,anca'.split(',').includes(e.schema)?'S':'I'];return e.tipo==='K'?{ex:id,serie:1,lo:10,hi:20,rir:3,rec:0}:e.sec_?{ex:id,serie:3,lo:30,hi:60,rir:1,rec:60}:{ex:id,serie:d[0],lo:d[1],hi:d[2],rir:d[3],rec:d[4]}};
 function inizia(nome,items,scheda,g){put('incorso','ora',{id:nid(),nome,inizio:Date.now(),scheda:scheda||null,giorno:g??null,cur:0,fineRec:0,items:items.map(voceLive)});V.sceltaG=null;veglia();vai('allenamento')}
 const salvaLive=()=>put('incorso','ora',live());
@@ -292,7 +315,7 @@ function tic(){const L=live(),R=$('#rec');const d=$('#durata');if(d&&L)d.textCon
   if(R.hidden||!R.innerHTML){R.innerHTML='<progress aria-label="Recupero"></progress><div class="row"><span class="num"></span><span class="grow">Recupero</span><button data-a="rec" data-v="-15">−15</button><button data-a="rec" data-v="15">+15</button><button data-a="rec" data-v="0">Salta</button></div>';R.hidden=false}
   R.querySelector('.num').textContent=mmss(Math.ceil(m));const p=R.querySelector('progress');p.max=L.totRec||90;p.value=m}
 setInterval(tic,500);
-function chiudiSeduta(){const L=live(),items=L.items.map(i=>({ex:i.ex,nota:i.nota||'',sets:i.sets.filter(s=>s.f).map(({k,r,i,w,t,pr})=>({k,r,i:i??null,...(w&&{w}),...(pr&&{pr}),t}))})).filter(i=>i.sets.length);
+function chiudiSeduta(){const L=live(),items=L.items.map(i=>({ex:i.ex,...(i.m&&{m:i.m}),nota:i.nota||'',sets:i.sets.filter(s=>s.f).map(({k,r,i,w,t,pr})=>({k,r,i:i??null,...(w&&{w}),...(pr&&{pr}),t}))})).filter(i=>i.sets.length);
   const ult=Math.max(...items.flatMap(i=>i.sets.map(s=>s.t))),fine=Date.now()-ult>18e5?ult:Date.now();
   put('sessioni',L.id,{nome:L.nome,data:giorno(L.inizio),inizio:L.inizio,min:Math.max(1,Math.round((fine-L.inizio)/60000)),scheda:L.scheda,giorno:L.giorno,items,voto:V.voto||null,nota:$('#f-nota')?.value||''});
   put('incorso','ora',null);V.voto=null;try{blocco?.release()}catch{}return L.id}
@@ -300,10 +323,14 @@ function chiudiSeduta(){const L=live(),items=L.items.map(i=>({ex:i.ex,nota:i.not
 const mv=(id,f)=>{const s=copia(S.d.schede[id]);f(s);put('schede',id,s)};
 const ms=(id,f)=>{const s=copia(S.d.sessioni[id]);f(s);s.items=s.items.filter(i=>i.sets.length);put('sessioni',id,s)};
 const mp=f=>{const p=copia(prof());f(p);put('profilo','me',p)};
+const mpa=(id,f)=>{const a=copia(att(id));f(a);if(!a.mod?.length)delete a.mod;put('palestra',id,Object.keys(a).some(k=>a[k])?a:null)};
 const cur=()=>{const L=live(),it=L.items[L.cur];return{L,it,j:it.mod??it.sets.findIndex(s=>!s.f)}};
 function dopoLive(){salvaLive();disegna()}
 
 const A={
+  soloV(){V.solo=!V.solo;disegna()},
+  att(d){mpa(d.v,a=>{if(d.c==='no'){const x=!a.no;delete a.mod;delete a.si;delete a.no;if(x)a.no=1}else{delete a.no;if(d.c==='si')a.si=a.si?0:1;else a.mod=a.mod?.includes(d.c)?a.mod.filter(c=>c!==d.c):[...(a.mod||[]),d.c]}});disegna()},
+  adatta(){const id=prof().attiva,v=S.d.schede[id];let ok=0,no=0;mv(id,s=>{for(const g of s.giorni){const u=new Set(g.items.map(i=>i.ex));for(const it of g.items){if(!manca(it.ex))continue;const e=es(it.ex),k=tutti().filter(x=>x.schema===e.schema&&!u.has(x.id)&&!manca(x.id)&&!x.sec_===!e.sec_&&x.prim.some(m=>e.prim.includes(m))).sort((a,b)=>ceSe(b.id)-ceSe(a.id)||(b.prim[0]===e.prim[0])-(a.prim[0]===e.prim[0]))[0];if(k){it.ex=k.id;u.add(k.id);ok++}else no++}}});disegna();toast(`${ok} ${ok===1?'esercizio sostituito':'esercizi sostituiti'}${no?`, ${no} senza alternativa`:''}.`,()=>put('schede',id,v))},
   ob:d=>{V.ob[d.k]=d.v;disegna()},
   crea(){const o=V.ob,id=nid();if(!pronto.profilo&&db)S.nv=1;const k=num(o.peso);put('schede',id,creaScheda(o));put('profilo','me',{obiettivo:o.obiettivo,livello:+o.livello,giorni:+o.giorni,stile:o.stile,attiva:id,barra:20,dischi:[20,15,10,5,2.5,1.25],suono:true,target:10,inc:{}});if(k)put('corpo',giorno(),{kg:k});vai('oggi')},
   vai:d=>vai(d.v), chiudi:()=>dlg.close(),
@@ -315,7 +342,7 @@ const A={
   riserva(d){const{it,j}=cur(),s=it.sets[j];s.i=s.i===+d.v?null:+d.v;dopoLive()},
   fatta(){sblocca();const{L,it,j}=cur(),s=it.sets[j],e=es(it.ex);if(!s.r)return toast(e.tipo==='K'?'Segna i minuti.':'Segna almeno una ripetizione.');
     const era=s.f;s.f=1;s.t??=Date.now();delete it.mod;delete s.pr;
-    if(!s.w){const m=misura(e).f,prec=storia(it.ex,L.id).flatMap(h=>h.sets),altre=it.sets.filter(x=>x!==s&&x.f&&!x.w);if(prec.length&&m(s)>Math.max(...prec.map(m),...altre.map(m))+.01){s.pr=1;toast('Nuovo record: '+fmtS(e,s)+'.')}
+    if(!s.w){const m=misura(e).f,prec=storia(it.ex,L.id,it.m).flatMap(h=>h.sets),altre=it.sets.filter(x=>x!==s&&x.f&&!x.w);if(prec.length&&m(s)>Math.max(...prec.map(m),...altre.map(m))+.01){s.pr=1;toast('Nuovo record: '+fmtS(e,s)+'.')}
       if(!era)it.sets.slice(j+1).forEach(x=>{if(!x.f&&!x.w)x.k=s.k})}
     if(!era){const resta=it.sets.some(x=>!x.f);if(!resta){const q=L.items.findIndex((x,i)=>i>L.cur&&x.sets.some(y=>!y.f)),z=q>=0?q:L.items.findIndex(x=>x.sets.some(y=>!y.f));if(z>=0)L.cur=z}
       const rec=s.w?45:it.rec;if(rec&&L.items.some(x=>x.sets.some(y=>!y.f))){L.fineRec=Date.now()+rec*1000;L.totRec=rec;$('#rec').innerHTML=''}}
@@ -376,6 +403,10 @@ const I={
 };
 const ele=e=>{const d=dlg.contains(e);$(d?'#delenco':'#elenco').innerHTML=elenco(d?'scelto':'come',V.cerca,V.musc)};
 const C={
+  macc(e){const{L,it}=cur();if(it.sets.some(s=>s.f)){e.value=it.m;return toast('Hai già segnato serie su questa macchina. Usa «Cambia esercizio» per aggiungerne un’altra.')}it.m=e.value;const c=consiglia(it,L.id);it.sets.forEach(s=>{if(!s.w){s.k=c.k;s.r=c.r}});e.blur();dopoLive()},
+  attNota(e){mpa(e.dataset.v,a=>a.nota=e.value.trim())},
+  attAltro(e){const v=e.value.trim().slice(0,60);if(v)mpa(e.dataset.v,a=>{a.mod=[...new Set([...(a.mod||[]),v])];delete a.no});e.value='';e.blur();disegna()},
+  selM(e){V.m=e.value;disegna()},
   selEx(e){V.ex=e.value;disegna()},
   prof(e){const f=e.dataset.f;mp(p=>p[f]=f==='obiettivo'?e.value:f==='barra'?num(e.value):intero(e.value,1,40))},
   suono(e){mp(p=>p.suono=e.checked)},

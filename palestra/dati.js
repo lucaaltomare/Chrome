@@ -3,6 +3,8 @@
 // Riga: id | nome | tipo | muscoli principali | muscoli secondari | schema | esecuzione (frasi separate da ;) | errore tipico | opzioni
 // Opzioni: s = si misura in secondi, x1 = un solo manubrio in totale, lato = ripetizioni per lato, inc=N aumento di peso in kg
 const MUSCOLI = ['Petto','Dorso','Spalle','Bicipiti','Tricipiti','Quadricipiti','Femorali','Glutei','Polpacci','Addome'];
+// Compaiono nel volume solo quando ci sono serie fatte.
+const MUSCOLI_EXTRA = ['Lombari','Adduttori'];
 const TIPI = {B:'Bilanciere',M:'Manubri',C:'Cavi',A:'Macchina',L:'Corpo libero',K:'Cardio'};
 const SCHEMI = {
   spintaO:'Spinta orizzontale', spintaV:'Spinta verticale', tiroO:'Tirata orizzontale', tiroV:'Tirata verticale',
@@ -78,6 +80,26 @@ crunch-mac|Crunch alla macchina|A|Addome||core|Schiena aderente;Arrotola il bust
 leg-raise|Sollevamento gambe alla sbarra|L|Addome||core|Appeso, spalle attive;Solleva le ginocchia arrotolando il bacino;Scendi senza dondolare;Gambe tese per renderlo più duro|Oscillare
 pallof|Pallof press|C|Addome||core|Di fianco al cavo, all’altezza del petto;Distendi le braccia in avanti;Resisti alla rotazione;Torna lento|Lasciarsi ruotare dal cavo|lato
 abwheel|Ruota per addominali|L|Addome|Dorso|core|In ginocchio, addome contratto;Avanza quanto riesci senza inarcarti;Torna tirando con l’addome;Aumenta l’ampiezza col tempo|Lasciare cedere la zona lombare
+chest-incl|Chest press inclinata|A|Petto|Spalle,Tricipiti|spintaO|Sedile regolato con le maniglie all’altezza della parte alta del petto;Scapole strette contro lo schienale;Spingi in alto e in avanti;Torna lento fino all’allungamento|Sollevare le spalle verso le orecchie
+chest-decl|Chest press declinata|A|Petto|Tricipiti|spintaO|Schiena aderente, spalle basse;Spingi verso il basso e in avanti;Non bloccare di colpo i gomiti;Torna lento|Chiudere le spalle in avanti a fine spinta
+chest-orizz|Distensioni orizzontali a leve|A|Petto|Tricipiti,Spalle|spintaO|Sdraiato, maniglie all’altezza di metà petto;Scapole strette e piedi a terra;Spingi con le due braccia insieme;Scendi con controllo|Staccare le scapole dalla panca
+chest-flight|Croci alla macchina a leve|A|Petto||petto|Regola sedile e leve sull’altezza del petto;Gomiti appena piegati e fermi;Chiudi con controllo;Riapri lento fino all’allungamento|Aprire oltre quanto la spalla controlla
+dips-press|Dips press|A|Tricipiti,Petto|Spalle|trici|Schiena aderente, spalle basse;Gomiti vicino al busto;Spingi verso il basso fino a braccia quasi tese;Risali lento|Lasciare salire le spalle
+lat-leve|Lat machine a leve|A|Dorso|Bicipiti|tiroV|Cosce bloccate sotto i cuscinetti;Petto alto;Tira i gomiti verso i fianchi;Risali fino a braccia distese|Dondolare con il busto
+high-row|High row|A|Dorso|Bicipiti|tiroV|Petto contro il cuscino, se c’è;Parti con le braccia distese in alto;Tira i gomiti in basso e indietro;Torna lento|Tirare con le braccia senza muovere le scapole
+low-row|Low row a leve|A|Dorso|Bicipiti|tiroO|Petto aderente al cuscino;Tira i gomiti verso i fianchi;Fermati un attimo;Torna fino all’allungamento|Inarcare la schiena per finire la tirata
+tbar|T-bar row|A|Dorso|Bicipiti,Lombari|tiroO|Schiena neutra, petto sul cuscino se c’è;Tira verso la parte alta dell’addome;Stringi le scapole;Scendi con controllo|Alzare il busto a ogni ripetizione
+pullover-mac|Pullover machine|A|Dorso||tiroV|Perno della macchina allineato alla spalla;Schiena aderente;Spingi con i gomiti verso il basso;Risali lento fino all’allungamento|Staccare la schiena in alto
+lower-back|Lower back|A|Lombari|Glutei|anca|Bacino ben bloccato;Parti con il busto leggermente flesso;Estendi lentamente fino alla linea del corpo;Torna con controllo|Spingere di slancio oltre la posizione neutra|inc=2.5
+pendulum|Pendulum squat|A|Quadricipiti|Glutei|squat|Schiena e spalle contro i cuscini;Piedi larghi come le spalle;Scendi lento seguendo l’arco della macchina;Spingi su tutto il piede|Rimbalzare in basso|inc=5
+power-squat|Power squat|A|Quadricipiti,Glutei|Femorali|squat|Spalle sotto i cuscini, schiena aderente;Addome contratto;Scendi finché il bacino resta neutro;Risali senza bloccare le ginocchia|Partire con troppo peso prima di conoscere la traiettoria|inc=5
+belt-squat|Belt squat|A|Quadricipiti,Glutei||squat|Cintura sul bacino, ben agganciata;Piedi larghi come le spalle;Scendi tra le anche con il busto alto;Risali su tutto il piede|Tirarsi su con le braccia|inc=5
+leg-curl-piedi|Leg curl in piedi o in ginocchio|A|Femorali||fem|Ginocchio allineato al perno;Bacino fermo contro il cuscino;Porta il tallone verso il gluteo;Scendi lento|Inarcare la schiena|lato,inc=2.5
+abduct-piedi|Abduzioni in piedi alla macchina|A|Glutei||glutei|Busto fermo, mani sulle maniglie;Spingi la gamba di lato;Fermati un attimo;Torna lento|Inclinare il busto per aiutarsi|lato,inc=2.5
+adduct|Adductor machine|A|Adduttori||glutei|Parti da un’apertura comoda;Schiena aderente;Chiudi le gambe con controllo;Riapri lento|Impostare subito un’apertura eccessiva|inc=5
+gluteus|Gluteus machine|A|Glutei|Femorali|glutei|Busto in appoggio e fermo;Spingi il piede indietro;Stringi il gluteo a fine corsa;Torna lento|Inarcare la schiena|lato,inc=5
+curl-mac|Curling machine|A|Bicipiti||bici|Gomiti allineati al perno;Braccia appoggiate al cuscino;Sali senza sollevare i gomiti;Scendi lento|Lasciare cadere il peso in discesa|inc=2.5
+tric-mac|Triceps machine|A|Tricipiti||trici|Gomiti allineati al perno;Schiena aderente;Estendi fino a braccia tese;Torna lento|Sollevare i gomiti dal cuscino|inc=2.5
 tapis|Camminata o corsa sul tapis roulant|K||Quadricipiti,Polpacci|cardio|Parti piano per cinque minuti;Ritmo in cui riesci ancora a parlare;Chiudi rallentando|Aggrapparsi alle maniglie
 bici|Cyclette|K||Quadricipiti|cardio|Sella all’altezza dell’anca;Ginocchio appena piegato in basso;Pedalata fluida|Sella troppo bassa
 vogatore|Vogatore|K||Dorso,Quadricipiti|cardio|Spingi prima con le gambe;Poi il busto, infine le braccia;Al ritorno, ordine inverso|Tirare subito con le braccia
@@ -144,3 +166,64 @@ const PRINCIPI = [
  ['Proteine','Oltre circa 1,6 g per kg di peso al giorno, in media, non si vede altra crescita di massa magra. Se hai una malattia renale, parlane prima con il medico.',[['Morton e colleghi, 2018','https://pubmed.ncbi.nlm.nih.gov/28698222/']]],
  ['Quando fermarsi','Il bruciore del muscolo e l’indolenzimento nei giorni dopo sono normali. Dolore acuto, a un’articolazione, al petto, o capogiri no: interrompi e senti un medico.',[]]
 ];
+
+// ---------- Attrezzi Panatta ----------
+// Codici raccolti da pagine Panatta e rivenditori indicizzate dai motori di ricerca (dicembre 2026).
+// Il sito ufficiale non era leggibile direttamente: vanno confermati sulla targhetta della macchina.
+const LINEE = {'1FE':'Fit Evo','1SC':'SEC','1MTH':'Monolith','1FW':'Freeweight Special','1HP':'Freeweight HP','1FO':'Freeweight One'};
+const lineaDi = c => LINEE[Object.keys(LINEE).find(k=>c.startsWith(k))]||'';
+const aDischi = c => /^1(FW|HP|FO)/.test(c);
+const PANATTA = [
+ ['Spazio e cavi',{
+  _bil:['Bilanciere e rack',''],
+  _man:['Manubri e panche',''],
+  _cavi:['Stazione cavi regolabile','1FE111 Cable crossover;1FE125 Adjustable cable crossover;1SC111 Adjustable cable crossover'],
+  _sbarra:['Sbarra per trazioni e parallele','']}],
+ ['Petto',{
+  'chest-press':'1FE036 Vertical chest press;1FE033 Vertical chest press circular;1SC034 Vertical chest press convergent;1SC034A Vertical chest press convergent plus;1MTH033 Vertical chest press circular;1FW036 Super vertical chest press;1HP536 Super vertical chest press;1HP536B Vertical chest press',
+  'chest-incl':'1FE037 Inclined chest press;1FW035 Super inclined chest press;1FO035 Inclined chest press',
+  'chest-decl':'1FW041 Super declined chest press',
+  'chest-orizz':'1FW037 Super horizontal bench press;1FW042 Super horizontal multi press',
+  pectoral:'1FE035 Pectoral machine',
+  'chest-flight':'1FW038 Super upper chest flight;1FW043 Super middle chest flight;1FW044 Super lower chest flight'}],
+ ['Dorso',{
+  lat:'1FE001 Lat pulldown;1FE002 Lat pulldown circular;1FE007 Lat pulldown convergent;1FE101 Lat pulldown double stack;1SC001 Lat pulldown;1MTH002 Lat pulldown circular',
+  'lat-leve':'1FW001 Super lat machine convergent;1FW101 Super lat pulldown circular',
+  'high-row':'1FE006 High row convergent;1FW003 Super high row;1HP503 High row;1FO003 High row',
+  pulley:'1FE003 Pulley row',
+  'row-mac':'1FE004A Rowing machine circular;1MTH004A Rowing machine circular;1FW104 Super rowing;1HP508 Rowing machine',
+  'low-row':'1FW002 Super low row;1FW102 Super power row;1HP502A Super low row;1FO102 Power row',
+  tbar:'1FW007 T-bar row;1FW005 Super dorsy bar;1HP505 Dorsy bar',
+  'pullover-mac':'1FE039 Pullover machine',
+  'lower-back':'1FE005 Lower back'}],
+ ['Spalle',{
+  'shoulder-press':'1FE025 Deltoid press;1FE024 Deltoid press circular;1SC024 Deltoid press convergent;1SC024A Deltoid press convergent plus;1FW025 Super deltoid press;1HP525 Super deltoid press;1HP525B Deltoid press;1FO025 Deltoid press',
+  'alzate-mac':'1FE026 Lateral deltoids;1FW027 Lateral deltoids;1FO027 Lateral deltoids',
+  'reverse-fly':'1FE117 Peck back;1FW026 Back deltoids'}],
+ ['Braccia',{
+  'curl-mac':'1FE051 Curling machine;1FE056 Alternate arm curl;1FE356 Alternate arm curl 120;1FE456 Alternate arm curl -45;1FW351 Curling machine;1FW251 Alternate curling machine',
+  'curl-panca':'1FE052 Alternate preacher curl machine',
+  'tric-mac':'1FE053 Triceps machine;1FE057 Alternate arm extension;1FE357 Alternate arm extension 90;1FE557 Alternate pronating triceps;1FE153 French press machine;1FW352 Triceps machine;1FW252 Alternate triceps machine;1FW053 Super french press machine',
+  'dips-press':'1FE038 Dips press;1FW040 Dips press dual system;1FW140 Dips press'}],
+ ['Gambe',{
+  pressa:'1FE085 Horizontal leg press;1FE095 Dual system horizontal leg press;1SC085 Horizontal leg press;1FW086 Super leg press 45°;1FW090 Super leg press 45° dual system;1FW085 Super leg press bridge',
+  hack:'1FW087 Super hack squat;1HP587 Hack squat',
+  pendulum:'1FW080 Super pendulum squat;1FO080 Pendulum squat',
+  'power-squat':'1FW084 Super power squat;1FW091 Super squat machine;1HP584 Power squat',
+  'belt-squat':'1FW095 Belt squat',
+  'leg-ext':'1FE081 Leg extension;1SC081 Leg extension;1MTH081 Leg extension;1FW181 Leg extension;1FW281 Alternate leg extension',
+  'leg-curl':'1FE083 Seated leg curling;1SC083 Seated leg curling;1FO183 Seated leg curling',
+  'leg-curl-sdr':'1FE082 Leg curling;1SC082 Leg curling',
+  'leg-curl-piedi':'1FE084 Standing leg curling;1FO094 Kneeling leg curling;1FW082 Alternate leg curling'}],
+ ['Glutei, adduttori e polpacci',{
+  'hip-thrust-mac':'1FW097 Hip thrust;1FO097 Hip thrust;1FO197 Standing hip thrust',
+  gluteus:'1FE088 Gluteus machine;1FE094A Master gluteus plus;1FE090 Multi hip',
+  abduct:'1FE086 Abductor machine;1FE093 Adductor/abductor machine',
+  'abduct-piedi':'1FE096 Standing abductor machine;1FW099 Standing abductor',
+  adduct:'1FE087 Adductor machine;1FE093 Adductor/abductor machine',
+  'calf-piedi':'1FE089 Calf machine;1FW089 Donkey calf',
+  'calf-seduto':'1FW088 Super seated calf'}],
+ ['Addome',{
+  'crunch-mac':'1FE067 Abdominal crunch;1FE065 Upper abdominal;1FE214 Abdominal isolator'}]
+].map(([area,v])=>({area,voci:Object.entries(v).map(([id,x])=>{const[nome,l]=Array.isArray(x)?x:[ESERCIZI.find(e=>e.id===id).nome,x];
+  return{id,nome,modelli:l?l.split(';').map(m=>({c:m.split(' ')[0],n:m.slice(m.indexOf(' ')+1)})):[]}})}));

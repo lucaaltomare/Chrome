@@ -173,7 +173,7 @@ const PRINCIPI = [
 const LINEE = {'1FE':'Fit Evo','1SC':'SEC','1MTH':'Monolith','1FW':'Freeweight Special','1HP':'Freeweight HP','1FO':'Freeweight One'};
 const lineaDi = c => LINEE[Object.keys(LINEE).find(k=>c.startsWith(k))]||'';
 // Video ufficiali letti dal QR sulla targhetta di ogni macchina (id YouTube).
-const VIDEO = {'1MTH002':'vd-WjUVTeqw','1MTH003':'r2cv4X8pJn8','1MTH033':'7enGh1BcewU','1MTH051':'acNj8LwKntI','1MTH081':'kmHL6zVRzW0','1MTH082':'yoSF6L84fuQ',
+const VIDEO = {'1MTH026':'jYCNoh35m0c','1MTH002':'vd-WjUVTeqw','1MTH003':'r2cv4X8pJn8','1MTH033':'7enGh1BcewU','1MTH051':'acNj8LwKntI','1MTH081':'kmHL6zVRzW0','1MTH082':'yoSF6L84fuQ',
   '1MTH085A':'dw6ZL8qJs3U','1MTH093':'NF34hS1khPE','1MTH114':'mnpJidc7P0g','1MTH117':'VPztWlPBGmE'};
 const aDischi = c => /^1(FW|HP|FO)/.test(c);
 const PANATTA = [
@@ -201,7 +201,7 @@ const PANATTA = [
   'lower-back':'1FE005 Lower back'}],
  ['Spalle',{
   'shoulder-press':'1FE025 Deltoid press;1FE024 Deltoid press circular;1SC024 Deltoid press convergent;1SC024A Deltoid press convergent plus;1FW025 Super deltoid press;1HP525 Super deltoid press;1HP525B Deltoid press;1FO025 Deltoid press',
-  'alzate-mac':'1FE026 Lateral deltoids;1FW027 Lateral deltoids;1FO027 Lateral deltoids',
+  'alzate-mac':'1FE026 Lateral deltoids;1MTH026 Lateral deltoid;1FW027 Lateral deltoids;1FO027 Lateral deltoids',
   'reverse-fly':'1FE117 Peck back;1MTH117 Peck back;1FW026 Back deltoids'}],
  ['Braccia',{
   'curl-mac':'1FE051 Curling machine;1MTH051 Curling machine;1FE556 Alternate supinating biceps;1MTH055A Standing total arms;1FE056 Alternate arm curl;1FE356 Alternate arm curl 120;1FE456 Alternate arm curl -45;1FW351 Curling machine;1FW251 Alternate curling machine',

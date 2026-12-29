@@ -177,7 +177,7 @@ const PANATTA = [
  ['Spazio e cavi',{
   _bil:['Bilanciere e rack',''],
   _man:['Manubri e panche',''],
-  _cavi:['Stazione cavi regolabile','1FE111 Cable crossover;1FE125 Adjustable cable crossover;1SC111 Adjustable cable crossover'],
+  _cavi:['Stazione cavi regolabile','1MTH114 Adjustable cable station;1FE111 Cable crossover;1FE125 Adjustable cable crossover;1SC111 Adjustable cable crossover'],
   _sbarra:['Sbarra per trazioni e parallele','']}],
  ['Petto',{
   'chest-press':'1FE036 Vertical chest press;1FE033 Vertical chest press circular;1SC034 Vertical chest press convergent;1SC034A Vertical chest press convergent plus;1MTH033 Vertical chest press circular;1FW036 Super vertical chest press;1HP536 Super vertical chest press;1HP536B Vertical chest press',

@@ -163,7 +163,7 @@ function barreVol(v){const t=prof().target||10,mx=Math.max(t*1.6,...Object.value
 function vOggi(){
   const L=live(),p=prossimo(),ss=sess();let hero;
   if(L){const f=L.items.reduce((a,i)=>a+i.sets.filter(s=>s.f).length,0);
-    hero=`<h1>${esc(L.nome)}</h1><p>Allenamento in corso: ${f} serie fatte.</p>${bil(caricoDi(L.items),'Bilanciere')}<button class="pri gran" id="riprendi" data-a="vai" data-v="allenamento">Riprendi</button>`}
+    hero=`<h1>${esc(L.nome)}</h1><p>Allenamento in corso: ${f} serie fatte.</p>${bil(caricoDi(L.items),'Bilanciere')}<button class="pri gran" id="riprendi" data-a="vai" data-v="allenamento">Riprendi</button><button class="via" id="azzera" style="width:100%;margin-top:10px" data-a="azzera">Azzera allenamento</button>`}
   else if(p){const g=V.sceltaG!=null&&V.sceltaG<p.sc.giorni.length?V.sceltaG:p.g,G=p.sc.giorni[g];
     hero=`<div class="row tra"><div><p>${g===p.g?'Prossimo allenamento':'Hai scelto'}</p><h1>${esc(G.nome)}</h1></div><p>${G.items.length} esercizi, circa ${durata(G)} min</p></div>
     ${bil(caricoDi(G.items),'Bilanciere carico per il primo esercizio con bilanciere')}
@@ -183,7 +183,7 @@ function vLive(){const L=live();return`<div class="wrap"><div class="row tra" st
   ${L.items.map((it,i)=>{const e=es(it.ex),f=it.sets.filter(s=>s.f&&!s.w).length,tot=it.sets.filter(s=>!s.w).length;
    if(i!==L.cur)return`<div class="eser"><button class="riga" id="apri${i}" style="display:flex;width:100%;background:none;justify-content:space-between;text-align:left;padding:6px 0" data-a="apri" data-v="${i}"><span class="conf">${miniatura(it.ex)}<span>${esc(e.nome)}<small>${it.lo}–${it.hi} ${unita(e)[1]}</small></span></span><span style="color:var(${f>=tot&&tot?'--ok':'--mut'})">${f>=tot&&tot?'Fatto':`${f} di ${tot}`}</span></button></div>`;
    return`<div class="eser" style="padding:14px 0">${corrente(it,i,e,L)}</div>`}).join('')}
-  <div class="row" style="margin-top:18px"><button id="agg" data-a="aggLive">Aggiungi esercizio</button><button class="testo via" id="annulla" data-a="annulla">Annulla la seduta</button></div></div>`}
+  <div class="row" style="margin-top:18px"><button id="agg" data-a="aggLive">Aggiungi esercizio</button><button class="testo via" id="annulla" data-a="azzera">Azzera allenamento</button></div></div>`}
 function corrente(it,i,e,L){const c=consiglia(it,L.id),u=giaFatta(it.ex,L.id,it.m),j=it.mod??it.sets.findIndex(s=>!s.f),s=it.sets[j],[uk,ur]=unita(e);let w=0;
   return`<div class="row tra"><h2>${esc(e.nome)}</h2><button class="testo" id="come" data-a="come" data-v="${esc(it.ex)}">Come si fa</button></div>${figurino(it.ex,esc(e.nome))}
   <p class="mut">${it.serie} × ${it.lo}–${it.hi} ${ur}${e.lato?' per lato':''}${e.tipo==='K'?'':`, ${it.rir} di riserva, recupero ${mmss(it.rec)}`}</p>
@@ -362,8 +362,11 @@ const A={
   viaLive(){const{L}=cur(),v=copia(L);L.items.splice(L.cur,1);L.cur=Math.min(L.cur,L.items.length-1);if(!L.items.length){put('incorso','ora',null);return vai('oggi')}dopoLive();toast('Esercizio rimosso.',()=>put('incorso','ora',v))},
   aggLive(){scegli('Aggiungi esercizio',id=>{const L=live();L.items.push(voceLive(voceStd(id)));L.cur=L.items.length-1;salvaLive();dlg.close()})},
   rec(d){const L=live();if(!L)return;if(+d.v){L.fineRec+=d.v*1000;L.totRec=Math.max(L.totRec,(L.fineRec-Date.now())/1000)}else L.fineRec=0;salvaLive();tic()},
-  annulla(){const v=copia(live());put('incorso','ora',null);vai('oggi');toast('Seduta annullata.',()=>put('incorso','ora',v))},
-  fine(){const L=live(),f=L.items.flatMap(i=>i.sets.filter(s=>s.f)).length,m=L.items.flatMap(i=>i.sets.filter(s=>!s.f)).length;if(!f)return toast('Non hai ancora segnato serie. Per uscire usa «Annulla la seduta».');
+  // Con serie già segnate chiede conferma; senza, azzera subito.
+  azzera(){const L=live();if(!L)return;const f=L.items.flatMap(i=>i.sets.filter(s=>s.f)).length;if(!f)return A.annulla();
+    apri('Azzerare l’allenamento?',`<p>${f===1?'La serie già segnata andrà persa':`Le ${f} serie già segnate andranno perse`}. Gli allenamenti salvati restano.</p><div class="row" style="margin-top:16px"><button class="pri" id="azzeraSi" data-a="annulla">Azzera</button><button data-a="chiudi">Continua l’allenamento</button></div>`)},
+  annulla(){const L=live();if(dlg.open)dlg.close();if(!L)return;const v=copia(L);put('incorso','ora',null);try{blocco?.release()}catch{}vai('oggi');toast('Allenamento azzerato.',()=>put('incorso','ora',v))},
+  fine(){const L=live(),f=L.items.flatMap(i=>i.sets.filter(s=>s.f)).length,m=L.items.flatMap(i=>i.sets.filter(s=>!s.f)).length;if(!f)return toast('Non hai ancora segnato serie. Per uscire usa «Azzera allenamento».');
     apri('Termina la seduta',`<p>${f} serie segnate${m?`. Le ${m} non fatte non verranno salvate`:''}.</p><fieldset style="margin:16px 0"><legend>Come ti sei sentito?</legend><div class="scelte">${[1,2,3,4,5].map(x=>`<button style="flex:1" data-a="voto" data-v="${x}" aria-pressed="false">${x}</button>`).join('')}</div><small>1 a pezzi, 5 benissimo</small></fieldset><label>Nota<textarea id="f-nota" rows="3"></textarea></label><button class="pri gran" style="margin-top:16px" data-a="salvaFine">Salva la seduta</button>`)},
   voto(d,b){V.voto=+d.v;dlg.querySelectorAll('[data-a=voto]').forEach(x=>x.setAttribute('aria-pressed',x===b))},
   salvaFine(){const id=chiudiSeduta();dlg.close();vai('storico');dettaglio(id);toast('Seduta salvata.')},

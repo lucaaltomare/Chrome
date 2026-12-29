@@ -187,7 +187,7 @@ const PANATTA = [
   'chest-incl':'1FE037 Inclined chest press;1FW035 Super inclined chest press;1FO035 Inclined chest press',
   'chest-decl':'1FW041 Super declined chest press',
   'chest-orizz':'1FW037 Super horizontal bench press;1FW042 Super horizontal multi press',
-  pectoral:'1FE035 Pectoral machine',
+  pectoral:'1FE035 Pectoral machine;1MTH117 Peck back',
   'chest-flight':'1FW038 Super upper chest flight;1FW043 Super middle chest flight;1FW044 Super lower chest flight'}],
  ['Dorso',{
   lat:'1FE001 Lat pulldown;1FE002 Lat pulldown circular;1FE007 Lat pulldown convergent;1FE101 Lat pulldown double stack;1SC001 Lat pulldown;1MTH002 Lat pulldown circular',
@@ -202,7 +202,7 @@ const PANATTA = [
  ['Spalle',{
   'shoulder-press':'1FE025 Deltoid press;1FE024 Deltoid press circular;1SC024 Deltoid press convergent;1SC024A Deltoid press convergent plus;1FW025 Super deltoid press;1HP525 Super deltoid press;1HP525B Deltoid press;1FO025 Deltoid press',
   'alzate-mac':'1FE026 Lateral deltoids;1FW027 Lateral deltoids;1FO027 Lateral deltoids',
-  'reverse-fly':'1FE117 Peck back;1FW026 Back deltoids'}],
+  'reverse-fly':'1FE117 Peck back;1MTH117 Peck back;1FW026 Back deltoids'}],
  ['Braccia',{
   'curl-mac':'1FE051 Curling machine;1FE556 Alternate supinating biceps;1FE056 Alternate arm curl;1FE356 Alternate arm curl 120;1FE456 Alternate arm curl -45;1FW351 Curling machine;1FW251 Alternate curling machine',
   'curl-panca':'1FE052 Alternate preacher curl machine',

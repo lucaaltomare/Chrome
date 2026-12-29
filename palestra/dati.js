@@ -190,7 +190,7 @@ const PANATTA = [
   lat:'1FE001 Lat pulldown;1FE002 Lat pulldown circular;1FE007 Lat pulldown convergent;1FE101 Lat pulldown double stack;1SC001 Lat pulldown;1MTH002 Lat pulldown circular',
   'lat-leve':'1FW001 Super lat machine convergent;1FW101 Super lat pulldown circular',
   'high-row':'1FE006 High row convergent;1FW003 Super high row;1HP503 High row;1FO003 High row',
-  pulley:'1FE003 Pulley row',
+  pulley:'1FE003 Pulley row;1MTH003 Pulley row',
   'row-mac':'1FE004A Rowing machine circular;1MTH004A Rowing machine circular;1FW104 Super rowing;1HP508 Rowing machine',
   'low-row':'1FW002 Super low row;1FW102 Super power row;1HP502A Super low row;1FO102 Power row',
   tbar:'1FW007 T-bar row;1FW005 Super dorsy bar;1HP505 Dorsy bar',

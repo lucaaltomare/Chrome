@@ -201,7 +201,7 @@ const PANATTA = [
   'alzate-mac':'1FE026 Lateral deltoids;1FW027 Lateral deltoids;1FO027 Lateral deltoids',
   'reverse-fly':'1FE117 Peck back;1FW026 Back deltoids'}],
  ['Braccia',{
-  'curl-mac':'1FE051 Curling machine;1FE056 Alternate arm curl;1FE356 Alternate arm curl 120;1FE456 Alternate arm curl -45;1FW351 Curling machine;1FW251 Alternate curling machine',
+  'curl-mac':'1FE051 Curling machine;1FE556 Alternate supinating biceps;1FE056 Alternate arm curl;1FE356 Alternate arm curl 120;1FE456 Alternate arm curl -45;1FW351 Curling machine;1FW251 Alternate curling machine',
   'curl-panca':'1FE052 Alternate preacher curl machine',
   'tric-mac':'1FE053 Triceps machine;1FE057 Alternate arm extension;1FE357 Alternate arm extension 90;1FE557 Alternate pronating triceps;1FE153 French press machine;1FW352 Triceps machine;1FW252 Alternate triceps machine;1FW053 Super french press machine',
   'dips-press':'1FE038 Dips press;1FW040 Dips press dual system;1FW140 Dips press'}],

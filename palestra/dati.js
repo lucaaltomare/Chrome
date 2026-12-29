@@ -218,9 +218,9 @@ const PANATTA = [
  ['Glutei, adduttori e polpacci',{
   'hip-thrust-mac':'1FW097 Hip thrust;1FO097 Hip thrust;1FO197 Standing hip thrust',
   gluteus:'1FE088 Gluteus machine;1FE094A Master gluteus plus;1FE090 Multi hip',
-  abduct:'1FE086 Abductor machine;1FE093 Adductor/abductor machine',
+  abduct:'1FE086 Abductor machine;1FE093 Adductor/abductor machine;1MTH093 Adductor/abductor machine',
   'abduct-piedi':'1FE096 Standing abductor machine;1FW099 Standing abductor',
-  adduct:'1FE087 Adductor machine;1FE093 Adductor/abductor machine',
+  adduct:'1FE087 Adductor machine;1FE093 Adductor/abductor machine;1MTH093 Adductor/abductor machine',
   'calf-piedi':'1FE089 Calf machine;1FW089 Donkey calf',
   'calf-seduto':'1FW088 Super seated calf'}],
  ['Addome',{

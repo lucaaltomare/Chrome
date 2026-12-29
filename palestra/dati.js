@@ -89,7 +89,7 @@ lat-leve|Lat machine a leve|A|Dorso|Bicipiti|tiroV|Cosce bloccate sotto i cuscin
 high-row|High row|A|Dorso|Bicipiti|tiroV|Petto contro il cuscino, se c’è;Parti con le braccia distese in alto;Tira i gomiti in basso e indietro;Torna lento|Tirare con le braccia senza muovere le scapole
 low-row|Low row a leve|A|Dorso|Bicipiti|tiroO|Petto aderente al cuscino;Tira i gomiti verso i fianchi;Fermati un attimo;Torna fino all’allungamento|Inarcare la schiena per finire la tirata
 tbar|T-bar row|A|Dorso|Bicipiti,Lombari|tiroO|Schiena neutra, petto sul cuscino se c’è;Tira verso la parte alta dell’addome;Stringi le scapole;Scendi con controllo|Alzare il busto a ogni ripetizione
-pullover-mac|Pullover machine|A|Dorso||tiroV|Perno della macchina allineato alla spalla;Schiena aderente;Spingi con i gomiti verso il basso;Risali lento fino all’allungamento|Staccare la schiena in alto
+pullover-mac|Pullover machine|A|Dorso|Petto,Tricipiti|tiroV|Perno della macchina allineato alla spalla;Schiena aderente;Spingi con i gomiti verso il basso;Risali lento fino all’allungamento|Staccare la schiena in alto
 lower-back|Lower back|A|Lombari|Glutei|anca|Bacino ben bloccato;Parti con il busto leggermente flesso;Estendi lentamente fino alla linea del corpo;Torna con controllo|Spingere di slancio oltre la posizione neutra|inc=2.5
 pendulum|Pendulum squat|A|Quadricipiti|Glutei|squat|Schiena e spalle contro i cuscini;Piedi larghi come le spalle;Scendi lento seguendo l’arco della macchina;Spingi su tutto il piede|Rimbalzare in basso|inc=5
 power-squat|Power squat|A|Quadricipiti,Glutei|Femorali|squat|Spalle sotto i cuscini, schiena aderente;Addome contratto;Scendi finché il bacino resta neutro;Risali senza bloccare le ginocchia|Partire con troppo peso prima di conoscere la traiettoria|inc=5
@@ -194,7 +194,7 @@ const PANATTA = [
   'row-mac':'1FE004A Rowing machine circular;1MTH004A Rowing machine circular;1FW104 Super rowing;1HP508 Rowing machine',
   'low-row':'1FW002 Super low row;1FW102 Super power row;1HP502A Super low row;1FO102 Power row',
   tbar:'1FW007 T-bar row;1FW005 Super dorsy bar;1HP505 Dorsy bar',
-  'pullover-mac':'1FE039 Pullover machine',
+  'pullover-mac':'1FE039 Pullover machine;1MTH039 Pullover machine',
   'lower-back':'1FE005 Lower back'}],
  ['Spalle',{
   'shoulder-press':'1FE025 Deltoid press;1FE024 Deltoid press circular;1SC024 Deltoid press convergent;1SC024A Deltoid press convergent plus;1FW025 Super deltoid press;1HP525 Super deltoid press;1HP525B Deltoid press;1FO025 Deltoid press',

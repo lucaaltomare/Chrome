@@ -283,9 +283,12 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 let SC=null; // funzione che riceve l'esercizio scelto
 function scegli(tit,fn,schema){SC=fn;V.cerca='';V.musc='';const alt=schema?tutti().filter(e=>e.schema===schema.schema&&e.id!==schema.id&&!manca(e.id)).sort((a,b)=>ceSe(b.id)-ceSe(a.id)):[];
   apri(tit,`${alt.length?`<h3>Stesso movimento</h3><ul class="lista" style="margin-bottom:22px">${alt.map(e=>`<li><button class="riga" data-a="scelto" data-v="${esc(e.id)}"><span>${esc(e.nome)}</span><small>${TIPI[e.tipo]}</small></button></li>`).join('')}</ul><h3 style="margin-bottom:8px">Tutti gli esercizi</h3>`:''}${filtri('d')}<div id="delenco">${elenco('scelto','','')}</div>`)}
-// Ricerca nel canale YouTube ufficiale Panatta: prima le macchine confermate, altrimenti il primo modello noto.
-function canale(id){const v=VOCE.get(id);if(!v?.modelli.length)return'';const c=(att(id).mod||[]).filter(x=>PM.has(x)),nomi=[...new Set((c.length?c.map(x=>PM.get(x)):v.modelli.slice(0,1)).map(m=>m.n))];
-  return`<p style="margin:0 0 14px">Sul canale ufficiale Panatta: ${nomi.map(t=>`<a href="https://www.youtube.com/@panattaofficial/search?query=${encodeURIComponent(t)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(', ')}</p>`}
+// Video ufficiali Panatta: quello del QR per le macchine confermate, altrimenti una ricerca nel canale.
+function canale(id){const s=serve(id),v=VOCE.get(s);if(!v?.modelli.length)return'';
+  const c=(att(s).mod||[]).filter(x=>PM.has(x)),qr=c.filter(x=>VIDEO[x]),senza=c.filter(x=>!VIDEO[x]).map(x=>PM.get(x));
+  const nomi=[...new Set((c.length?senza:v.modelli.slice(0,1)).map(m=>m.n))],a=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>`;
+  return(qr.length?`<p style="margin:0 0 14px"><b>Video della tua macchina:</b> ${qr.map(x=>a('https://youtu.be/'+VIDEO[x],PM.get(x).n)).join(', ')}</p>`:'')
+    +(nomi.length?`<p style="margin:0 0 14px">Cerca sul canale ufficiale Panatta: ${nomi.map(t=>a('https://www.youtube.com/@panattaofficial/search?query='+encodeURIComponent(t),t)).join(', ')}</p>`:'')}
 function come(id){const e=es(id),h=storia(id);apri(e.nome,`<p class="mut">${TIPI[e.tipo]}${e.prim.length?`. Lavorano ${esc(e.prim.join(', ').toLowerCase())}${e.sec.length?`; aiutano ${esc(e.sec.join(', ').toLowerCase())}`:''}`:''}.</p>
   ${e.come.length?`<ol style="margin:14px 0;display:grid;gap:7px">${e.come.map(c=>`<li>${esc(c)}</li>`).join('')}</ol><p class="nota"><b>Errore tipico.</b> ${esc(e.errore)}.</p>`:''}
   <p style="margin:14px 0"><a href="https://www.youtube.com/results?search_query=${encodeURIComponent(e.nome+' esecuzione corretta')}" target="_blank" rel="noopener">Cerca un video dell’esecuzione</a></p>

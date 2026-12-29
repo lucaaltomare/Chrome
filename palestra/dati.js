@@ -172,6 +172,9 @@ const PRINCIPI = [
 // Il sito ufficiale non era leggibile direttamente: vanno confermati sulla targhetta della macchina.
 const LINEE = {'1FE':'Fit Evo','1SC':'SEC','1MTH':'Monolith','1FW':'Freeweight Special','1HP':'Freeweight HP','1FO':'Freeweight One'};
 const lineaDi = c => LINEE[Object.keys(LINEE).find(k=>c.startsWith(k))]||'';
+// Video ufficiali letti dal QR sulla targhetta di ogni macchina (id YouTube).
+const VIDEO = {'1MTH002':'vd-WjUVTeqw','1MTH003':'r2cv4X8pJn8','1MTH033':'7enGh1BcewU','1MTH081':'kmHL6zVRzW0','1MTH082':'yoSF6L84fuQ',
+  '1MTH085A':'dw6ZL8qJs3U','1MTH093':'NF34hS1khPE','1MTH114':'mnpJidc7P0g'};
 const aDischi = c => /^1(FW|HP|FO)/.test(c);
 const PANATTA = [
  ['Spazio e cavi',{

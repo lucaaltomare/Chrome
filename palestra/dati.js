@@ -202,7 +202,7 @@ const PANATTA = [
  ['Spalle',{
   'shoulder-press':'1FE025 Deltoid press;1MTH024 Deltoid press circular;1FW029 Viking press and calf;1FE024 Deltoid press circular;1SC024 Deltoid press convergent;1SC024A Deltoid press convergent plus;1FW025 Super deltoid press;1HP525 Super deltoid press;1HP525B Deltoid press;1FO025 Deltoid press',
   'alzate-mac':'1FE026 Lateral deltoids;1MTH026 Lateral deltoid;1FW027 Lateral deltoids;1FO027 Lateral deltoids',
-  'reverse-fly':'1FE117 Peck back;1MTH117 Peck back;1FW026 Back deltoids'}],
+  'reverse-fly':'1FE117 Peck back;1MTH117 Peck back;1FW026 Back deltoids;1FO026 Back deltoids'}],
  ['Braccia',{
   'curl-mac':'1FE051 Curling machine;1MTH051 Curling machine;1FE556 Alternate supinating biceps;1MTH055A Standing total arms;1FE056 Alternate arm curl;1FE356 Alternate arm curl 120;1FE456 Alternate arm curl -45;1FW351 Curling machine;1FW251 Alternate curling machine',
   'curl-panca':'1FE052 Alternate preacher curl machine',

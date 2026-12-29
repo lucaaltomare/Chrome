@@ -213,7 +213,7 @@ const PANATTA = [
   'belt-squat':'1FW095 Belt squat',
   'leg-ext':'1FE081 Leg extension;1SC081 Leg extension;1MTH081 Leg extension;1FW181 Leg extension;1FW281 Alternate leg extension',
   'leg-curl':'1FE083 Seated leg curling;1SC083 Seated leg curling;1FO183 Seated leg curling',
-  'leg-curl-sdr':'1FE082 Leg curling;1SC082 Leg curling',
+  'leg-curl-sdr':'1FE082 Leg curling;1MTH082 Leg curling;1SC082 Leg curling',
   'leg-curl-piedi':'1FE084 Standing leg curling;1FO094 Kneeling leg curling;1FW094 Kneeling leg curling;1FW082 Alternate leg curling'}],
  ['Glutei, adduttori e polpacci',{
   'hip-thrust-mac':'1FW097 Hip thrust;1FO097 Hip thrust;1FO197 Standing hip thrust',

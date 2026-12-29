@@ -83,3 +83,11 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,t
 details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 .serie3{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr)) 44px;gap:6px;align-items:center;margin-bottom:6px}
 .serie3 button{padding:0}
+
+.fig{display:block;width:100%;max-width:460px;max-height:200px;margin:10px auto;background:var(--sup);border-radius:10px;padding:6px}
+.fig path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fig .fg{stroke:var(--steel);stroke-width:3}.fig .fc{stroke:var(--red);stroke-width:2}
+.fig .fl{stroke:var(--ink);stroke-width:9}.fig .ft{stroke:var(--ink);stroke-width:17}.fig .fh{fill:var(--ink)}
+.fig .fr{stroke:var(--red);stroke-width:5}.fig .fo{fill:var(--red)}.fig .fa{stroke:var(--mut);stroke-width:2.5}
+.fig.mini{width:70px;height:56px;margin:0;padding:2px;flex:none;border-radius:8px}
+.conf{display:flex;align-items:center;gap:12px;flex:1}

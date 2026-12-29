@@ -191,7 +191,7 @@ const PANATTA = [
   'chest-flight':'1FW038 Super upper chest flight;1FW043 Super middle chest flight;1FW044 Super lower chest flight'}],
  ['Dorso',{
   lat:'1FE001 Lat pulldown;1MTH001 Lat pulldown;1FE002 Lat pulldown circular;1FE007 Lat pulldown convergent;1FE101 Lat pulldown double stack;1SC001 Lat pulldown;1MTH002 Lat pulldown circular',
-  'lat-leve':'1FW001 Super lat machine convergent;1FW101 Super lat pulldown circular',
+  'lat-leve':'1FO001 Lat machine convergent;1FW001 Super lat machine convergent;1FW101 Super lat pulldown circular',
   'high-row':'1FE006 High row convergent;1FW003 Super high row;1HP503 High row;1FO003 High row',
   pulley:'1FE003 Pulley row;1MTH003 Pulley row',
   'row-mac':'1FE004A Rowing machine circular;1MTH004A Rowing machine circular;1FW104 Super rowing;1HP508 Rowing machine',

@@ -20,6 +20,7 @@ const FIG=(()=>{
   'leg-curl-sdr':{g:'M28 114H122M50 114V150M104 114V150M36 150H136',a:{h:[28,94],t:'M48 100H88',l:'M90 102L122 104L164 112M48 100L46 122L58 134',r:'M122 104L156 98',o:[157,98]},b:{h:[28,94],t:'M48 100H88',l:'M90 102L122 104L130 62M48 100L46 122L58 134',r:'M122 104L118 68',o:[117,66]}},
   'shoulder-press':{g:sedF+'M26 150V20M174 150V20M14 150H38M162 150H186',a:fronte({l:fr+spec([66,90],[64,64]),r:'M26 64H74M174 64H126'}),b:fronte({l:fr+spec([70,48],[74,22]),r:'M26 22H84M174 22H116'})},
   lat:{g:sedF+'M60 8H140M84 100H116',a:fronte({l:fr+spec([70,54],[60,30]),c:'M100 8V28',r:'M44 36L56 28H144L156 36'}),b:fronte({l:fr+spec([68,94],[64,70]),c:'M100 8V66',r:'M44 76L56 68H144L156 76'})},
+  'lat-leve':{g:sedF+'M76 8H124M84 100H116',a:fronte({l:fr+spec([70,54],[60,30]),r:'M84 8L62 26L44 34M116 8L138 26L156 34'}),b:fronte({l:fr+spec([68,94],[64,70]),r:'M84 8L66 66L46 74M116 8L134 66L154 74'})},
   pectoral:{g:sedF+'M50 10H150M100 10V30',a:fronte({l:fr+spec([62,78],[36,74]),r:'M50 10L36 34V88M150 10L164 34V88'}),b:fronte({l:fr+spec([70,92],[94,86]),r:'M94 70V102M106 70V102'})},
   'calf-piedi':{g:'M26 150V10M10 150H50M84 144H122V150',a:{h:[80,30],t:'M80 52V86',l:'M80 88L80 116L79 144L94 138M80 52L94 68L98 46',r:'M26 42H100'},b:{h:[80,18],t:'M80 40V74',l:'M80 76L80 104L82 130L96 138M80 40L94 56L98 34',r:'M26 30H100'}},
   'hip-thrust-mac':{g:'M20 150H170M34 108H66M50 108V150',a:{h:[36,82],t:'M54 96L84 122',l:'M88 124L122 100L128 144H140M54 96L66 114L82 108',r:'M76 104L104 110'},b:{h:[32,88],t:'M54 98L90 98',l:'M92 98L128 100L128 144H140M54 98L68 112L84 90',r:'M76 84H106'}},
@@ -35,7 +36,7 @@ const FIG=(()=>{
 function figPosa(f,p,dx){const P=(d,k)=>d?`<path class="${k}" d="${d}"/>`:'';
   return`<g transform="translate(${dx})">${P(f.g,'fg')}${P(p.c,'fc')}${P(p.l,'fl')}${P(p.t,'ft')}<circle class="fh" cx="${p.h[0]}" cy="${p.h[1]}" r="11"/>${P(p.r,'fr')}${p.o?`<circle class="fo" cx="${p.o[0]}" cy="${p.o[1]}" r="8"/>`:''}</g>`}
 // Miniatura per gli elenchi, nella posa più riconoscibile; '' se il figurino non c'è.
-const DA_PARTENZA=new Set(['pressa','pulley','lat','pectoral','shoulder-press','crunch-cavo','adduct']);
+const DA_PARTENZA=new Set(['pressa','pulley','lat','lat-leve','pectoral','shoulder-press','crunch-cavo','adduct']);
 function miniatura(id){const f=Object.hasOwn(FIG,id)&&FIG[id];return f?`<svg class="fig mini" viewBox="0 0 200 160" aria-hidden="true">${figPosa(f,DA_PARTENZA.has(id)||!f.b?f.a:f.b,0)}</svg>`:''}
 function figurino(id,nome){const f=Object.hasOwn(FIG,id)&&FIG[id];if(!f)return'';
   return`<svg class="fig" viewBox="0 0 ${f.b?420:200} 160" role="img" aria-label="${nome}: ${f.b?'posizione di partenza e di arrivo':'posizione'}">${figPosa(f,f.a,0)}${f.b?`<path class="fa" d="M203 80H217M212 75L217 80L212 85"/>${figPosa(f,f.b,220)}`:''}</svg>`}

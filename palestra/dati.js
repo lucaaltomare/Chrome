@@ -206,7 +206,7 @@ const PANATTA = [
   'tric-mac':'1FE053 Triceps machine;1FE057 Alternate arm extension;1FE357 Alternate arm extension 90;1FE557 Alternate pronating triceps;1FE153 French press machine;1FW352 Triceps machine;1FW252 Alternate triceps machine;1FW053 Super french press machine',
   'dips-press':'1FE038 Dips press;1FW040 Dips press dual system;1FW140 Dips press'}],
  ['Gambe',{
-  pressa:'1FE085 Horizontal leg press;1FE095 Dual system horizontal leg press;1SC085 Horizontal leg press;1FW086 Super leg press 45°;1FW090 Super leg press 45° dual system;1FW085 Super leg press bridge',
+  pressa:'1FE085 Horizontal leg press;1MTH085A Horizontal adjustable leg press;1FE095 Dual system horizontal leg press;1SC085 Horizontal leg press;1FW086 Super leg press 45°;1FW090 Super leg press 45° dual system;1FW085 Super leg press bridge',
   hack:'1FW087 Super hack squat;1HP587 Hack squat',
   pendulum:'1FW080 Super pendulum squat;1FO080 Pendulum squat',
   'power-squat':'1FW084 Super power squat;1FW091 Super squat machine;1HP584 Power squat',

@@ -10,6 +10,7 @@ const FIG=(()=>{
   'chest-press':{g:sedia+'M30 150V14H96',a:lato({l:gambeS+'M64 60L54 82L80 76',r:'M92 14L80 70V84'}),b:lato({l:gambeS+'M64 60L90 64L114 64',r:'M92 14L116 56V72'})},
   'chest-decl':{g:sedia+'M96 150H112',a:lato({l:gambeS+'M64 60L48 82L78 80',r:'M84 148L74 118L82 74'}),b:lato({l:gambeS+'M64 60L90 72L116 82',r:'M84 148L90 118L118 78'})},
   pulley:{g:'M34 122H112M60 122V150M40 150H176M170 150V30M138 100L152 132',a:{h:[96,52],t:'M86 72L64 108',l:'M62 112L104 102L142 116M86 72L106 88L130 92',c:'M130 92H170',r:'M130 84V100'},b:{h:[62,48],t:'M62 70L62 108',l:'M62 112L104 102L142 116M62 70L48 92L76 94',c:'M76 94H170',r:'M76 86V102'}},
+  'high-row':{g:'M46 108H92M66 108V150M20 150H96M86 62V96M28 150V24',a:lato({l:gambeS+'M64 60L90 48L112 30',r:'M28 34L92 10L116 32'}),b:lato({l:gambeS+'M64 60L48 82L78 78',r:'M28 14L78 18L92 78'})},
   'leg-curl':{g:sedia+'M94 84H108',a:lato({l:'M66 98L104 98L146 98M64 60L68 82L84 94',r:'M104 98L138 110',o:[140,110]}),b:lato({l:'M66 98L104 98L94 138M64 60L68 82L84 94',r:'M104 98L84 130',o:[82,131]})},
   'alzate-mac':{g:sedF+'M100 10V32M70 10H130',a:fronte({l:fr+spec([78,96],[84,116]),r:'M68 84V106M132 84V106'}),b:fronte({l:fr+spec([60,70],[38,72]),r:'M42 60H66M158 60H134'})},
   'curl-cavo':{g:col,a:{h:[80,22],t:'M80 44V80',l:piedi+'M80 44L80 68L94 90',c:'M94 90L172 140',r:'M88 94L100 86'},b:{h:[80,22],t:'M80 44V80',l:piedi+'M80 44L80 68L100 52',c:'M100 52L172 140',r:'M94 46L106 58'}},
@@ -38,7 +39,7 @@ const FIG=(()=>{
 function figPosa(f,p,dx){const P=(d,k)=>d?`<path class="${k}" d="${d}"/>`:'';
   return`<g transform="translate(${dx})">${P(f.g,'fg')}${P(p.c,'fc')}${P(p.l,'fl')}${P(p.t,'ft')}<circle class="fh" cx="${p.h[0]}" cy="${p.h[1]}" r="11"/>${P(p.r,'fr')}${p.o?`<circle class="fo" cx="${p.o[0]}" cy="${p.o[1]}" r="8"/>`:''}</g>`}
 // Miniatura per gli elenchi, nella posa più riconoscibile; '' se il figurino non c'è.
-const DA_PARTENZA=new Set(['pressa','pulley','lat','lat-leve','pectoral','shoulder-press','crunch-cavo','adduct']);
+const DA_PARTENZA=new Set(['pressa','pulley','lat','lat-leve','high-row','pectoral','shoulder-press','crunch-cavo','adduct']);
 function miniatura(id){const f=Object.hasOwn(FIG,id)&&FIG[id];return f?`<svg class="fig mini" viewBox="0 0 200 160" aria-hidden="true">${figPosa(f,DA_PARTENZA.has(id)||!f.b?f.a:f.b,0)}</svg>`:''}
 function figurino(id,nome){const f=Object.hasOwn(FIG,id)&&FIG[id];if(!f)return'';
   return`<svg class="fig" viewBox="0 0 ${f.b?420:200} 160" role="img" aria-label="${nome}: ${f.b?'posizione di partenza e di arrivo':'posizione'}">${figPosa(f,f.a,0)}${f.b?`<path class="fa" d="M203 80H217M212 75L217 80L212 85"/>${figPosa(f,f.b,220)}`:''}</svg>`}

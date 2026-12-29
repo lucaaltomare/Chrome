@@ -173,7 +173,7 @@ const PRINCIPI = [
 const LINEE = {'1FE':'Fit Evo','1SC':'SEC','1MTH':'Monolith','1FW':'Freeweight Special','1HP':'Freeweight HP','1FO':'Freeweight One'};
 const lineaDi = c => LINEE[Object.keys(LINEE).find(k=>c.startsWith(k))]||'';
 // Video ufficiali letti dal QR sulla targhetta di ogni macchina (id YouTube).
-const VIDEO = {'1MTH026':'jYCNoh35m0c','1MTH002':'vd-WjUVTeqw','1MTH003':'r2cv4X8pJn8','1MTH033':'7enGh1BcewU','1MTH051':'acNj8LwKntI','1MTH081':'kmHL6zVRzW0','1MTH082':'yoSF6L84fuQ',
+const VIDEO = {'1MTH001':'cfEPZYxR_HQ','1MTH026':'jYCNoh35m0c','1MTH002':'vd-WjUVTeqw','1MTH003':'r2cv4X8pJn8','1MTH033':'7enGh1BcewU','1MTH051':'acNj8LwKntI','1MTH081':'kmHL6zVRzW0','1MTH082':'yoSF6L84fuQ',
   '1MTH085A':'dw6ZL8qJs3U','1MTH093':'NF34hS1khPE','1MTH114':'mnpJidc7P0g','1MTH117':'VPztWlPBGmE'};
 const aDischi = c => /^1(FW|HP|FO)/.test(c);
 const PANATTA = [
@@ -190,7 +190,7 @@ const PANATTA = [
   pectoral:'1FE035 Pectoral machine;1MTH117 Peck back',
   'chest-flight':'1FW038 Super upper chest flight;1FW043 Super middle chest flight;1FW044 Super lower chest flight'}],
  ['Dorso',{
-  lat:'1FE001 Lat pulldown;1FE002 Lat pulldown circular;1FE007 Lat pulldown convergent;1FE101 Lat pulldown double stack;1SC001 Lat pulldown;1MTH002 Lat pulldown circular',
+  lat:'1FE001 Lat pulldown;1MTH001 Lat pulldown;1FE002 Lat pulldown circular;1FE007 Lat pulldown convergent;1FE101 Lat pulldown double stack;1SC001 Lat pulldown;1MTH002 Lat pulldown circular',
   'lat-leve':'1FW001 Super lat machine convergent;1FW101 Super lat pulldown circular',
   'high-row':'1FE006 High row convergent;1FW003 Super high row;1HP503 High row;1FO003 High row',
   pulley:'1FE003 Pulley row;1MTH003 Pulley row',
